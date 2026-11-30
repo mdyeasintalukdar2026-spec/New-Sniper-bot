@@ -1,8 +1,8 @@
 from flask import Flask, jsonify, make_response, request
 import requests
-import time
 import os
 import logging
+import re
 from datetime import datetime, timedelta
 
 app = Flask(__name__, static_folder=".")
@@ -16,7 +16,7 @@ logger = logging.getLogger("RahatSniperBotEngine")
 RENDER_SERVER_URL = os.environ.get("RENDER_SERVER_URL", "https://new-sniper-bot.onrender.com")
 BOT_ACCESS_KEY = os.environ.get("BOT_ACCESS_KEY", "RA-VIP-2026").strip()
 MAX_CONSECUTIVE_SAME_SIDE = max(1, min(2, int(os.environ.get("MAX_CONSECUTIVE_SAME_SIDE", "2"))))
-MIN_CONFLUENCE_SCORE = float(os.environ.get("MIN_CONFLUENCE_SCORE", "72.0"))
+MIN_CONFLUENCE_SCORE = float(os.environ.get("MIN_CONFLUENCE_SCORE", "76.0"))
 TIMEZONE_OFFSET = float(os.environ.get("QX_TZ", "6"))
 
 BINANCE_REST_API = os.environ.get("BINANCE_REST_API", "https://api.api.binance.com/api/v3/klines")
@@ -703,25 +703,38 @@ BOT_JS_CODE = r"""
     setInterval(updateClock, 1000);
     updateClock();
 
+    function normalizeAssetText(raw) {
+        const cleaned = String(raw || '').replace(/\s+/g, ' ').trim();
+        const fxMatch = cleaned.match(/\b([A-Z]{2,6}\s*\/\s*[A-Z]{2,6}(?:\s*\(\s*OTC\s*\)|\s+OTC)?)\b/i);
+        if (fxMatch) return fxMatch[1].replace(/\s+/g, '').replace(/OTC/i, ' OTC').trim();
+        const cryptoMatch = cleaned.match(/\b((?:BTC|ETH|SOL|XRP|LTC|ADA|DOGE|BNB|AVAX|DOT|LINK|TON|TRX)(?:USDT|USD)?(?:\s*\(\s*OTC\s*\)|\s+OTC)?)\b/i);
+        if (cryptoMatch) return cryptoMatch[1].replace(/\s+/g, '').replace(/OTC/i, ' OTC').trim();
+        const commMatch = cleaned.match(/\b((?:XAU|GOLD|XAG|SILVER|USCRUDE|USOIL|WTI)(?:\/USD)?(?:\s*\(\s*OTC\s*\)|\s+OTC)?)\b/i);
+        if (commMatch) return commMatch[1].replace(/\s+/g, '').replace(/OTC/i, ' OTC').trim();
+        return "";
+    }
+
     function detectMarketSnapshot() {
         let asset = "EUR/USD";
         let timeframe = "";
         let payout = 85;
         try {
-            const candidates = document.querySelectorAll('[class*="asset"],[class*="pair"],[class*="symbol"],[data-testid*="asset"],header button,header span');
+            const candidates = document.querySelectorAll('[class*="asset"],[class*="pair"],[class*="symbol"],[class*="market"],[data-testid*="asset"],header button,header span,header div');
             for (const el of candidates) {
-                if (widget.contains(el) || passModal.contains(el)) continue;
+                if (widget.contains(el) || passModal.contains(el) || container.contains(el)) continue;
                 const txt = (el.innerText || el.textContent || '').trim();
-                if (/^[A-Z]{2,6}\s*\/\s*[A-Z]{2,6}(\s*\(OTC\))?$/i.test(txt) || /^[A-Z]{3,12}(USDT|USD|OTC)$/i.test(txt)) {
-                    asset = txt;
+                if (!txt || txt.length > 35) continue;
+                const found = normalizeAssetText(txt);
+                if (found) {
+                    asset = found;
                     break;
                 }
             }
-            const timeEls = document.querySelectorAll('[class*="time"],[class*="timeframe"],[class*="expiry"],button');
+            const timeEls = document.querySelectorAll('[class*="time"],[class*="timeframe"],[class*="expiry"],[class*="duration"],button,[role="button"]');
             for (const el of timeEls) {
-                if (widget.contains(el) || passModal.contains(el)) continue;
+                if (widget.contains(el) || passModal.contains(el) || container.contains(el)) continue;
                 const t = (el.innerText || el.textContent || '').trim();
-                if (/^(5s|10s|15s|30s|1m|2m|5m)$/i.test(t) && (el.getAttribute('aria-pressed') === 'true' || /active|selected|current/i.test(el.className || ''))) {
+                if (/^(5s|10s|15s|30s|1m|2m|5m)$/i.test(t) && (el.getAttribute('aria-pressed') === 'true' || el.getAttribute('aria-selected') === 'true' || /active|selected|current/i.test(el.className || ''))) {
                     timeframe = t;
                     break;
                 }
@@ -767,10 +780,10 @@ BOT_JS_CODE = r"""
         const snap = detectMarketSnapshot();
         try {
             const controller = new AbortController();
-            const tid = setTimeout(() => controller.abort(), 1400);
+            const tid = setTimeout(() => controller.abort(), 1450);
             const url = `${SERVER_URL}/signal?mode=${encodeURIComponent(mode)}&asset=${encodeURIComponent(snap.asset)}&tf=${encodeURIComponent(snap.timeframe)}&payout=${encodeURIComponent(snap.payout)}&key=${encodeURIComponent(verifiedKey)}&t=${Date.now()}`;
             const reqPromise = fetch(url, { signal: controller.signal }).then((r) => r.ok ? r.json() : null).catch(() => null);
-            const data = await Promise.race([reqPromise, new Promise((r) => setTimeout(() => r(null), 1450))]);
+            const data = await Promise.race([reqPromise, new Promise((r) => setTimeout(() => r(null), 1500))]);
             clearTimeout(tid);
             if (data) {
                 const sig = String(data.signal || "").toUpperCase();
@@ -1026,20 +1039,20 @@ class AllMarketResolver:
     def resolve(cls, asset: str, payout: float = 85.0) -> dict:
         raw = (asset or "EUR/USD").strip()
         upper = raw.upper()
-        cleaned = upper.replace("(OTC)", "").replace("OTC", "").replace("-", "/").strip()
+        cleaned = re.sub(r"\(\s*OTC\s*\)|\bOTC\b", "", upper).replace("-", "/").strip()
+        cleaned = re.sub(r"\s+", "", cleaned)
 
         if "OTC" in upper:
             category = "OTC"
-        elif any(k in upper for k in cls.CRYPTO_MAP):
+        elif any(re.search(rf"\b{k}", cleaned) for k in cls.CRYPTO_MAP):
             category = "CRYPTO"
-        elif any(k in upper for k in cls.COMMODITY_MAP):
+        elif any(re.search(rf"\b{k}", cleaned) for k in cls.COMMODITY_MAP):
             category = "COMMODITY"
         else:
             category = "REAL"
 
-        binance_pair = None
         for k, (sym, b_pair) in cls.CRYPTO_MAP.items():
-            if k in cleaned:
+            if cleaned == k or cleaned == f"{k}USD" or cleaned == f"{k}USDT" or cleaned == f"{k}/USD" or cleaned == f"{k}/USDT":
                 return {
                     "raw": raw,
                     "symbol": sym,
@@ -1051,12 +1064,13 @@ class AllMarketResolver:
                 }
 
         for k, sym in cls.COMMODITY_MAP.items():
-            if k in cleaned:
+            if cleaned == k or cleaned == f"{k}/USD" or cleaned == f"{k}USD":
+                base_sym = "XAU" if k == "GOLD" else ("XAG" if k == "SILVER" else ("WTI" if k in ("USCRUDE", "USOIL") else k))
                 return {
                     "raw": raw,
                     "symbol": sym,
                     "binance_pair": None,
-                    "base": k,
+                    "base": base_sym,
                     "quote": "USD",
                     "category": category,
                     "payout": payout,
@@ -1070,12 +1084,24 @@ class AllMarketResolver:
                 return {
                     "raw": raw,
                     "symbol": symbol,
-                    "binance_pair": binance_pair,
+                    "binance_pair": None,
                     "base": base,
                     "quote": quote,
                     "category": category,
                     "payout": payout,
                 }
+
+        if len(cleaned) == 6 and cleaned.isalpha():
+            base, quote = cleaned[:3], cleaned[3:]
+            return {
+                "raw": raw,
+                "symbol": f"{base}/{quote}",
+                "binance_pair": None,
+                "base": base,
+                "quote": quote,
+                "category": category,
+                "payout": payout,
+            }
 
         return {
             "raw": raw,
@@ -1119,8 +1145,8 @@ class LiveMarketTechnicalEngine:
 
     @staticmethod
     def _analyze_candles(candles: list, source: str) -> dict:
-        if not candles or len(candles) < 8:
-            return {"valid": False, "reason": "Insufficient live candle history"}
+        if not candles or len(candles) < 10:
+            return {"valid": False, "reason": "Insufficient live candle history — WAIT"}
 
         closes = [c["close"] for c in candles]
         last = candles[-1]
@@ -1134,19 +1160,19 @@ class LiveMarketTechnicalEngine:
         ranges = [max(1e-9, c["high"] - c["low"]) for c in candles[-8:-1]]
         avg_range = sum(ranges) / len(ranges) if ranges else 1e-9
         last_range = max(1e-9, last["high"] - last["low"])
-        spike_detected = last_range > avg_range * 3.0
+        spike_detected = last_range > avg_range * 2.6
 
         body = abs(last["close"] - last["open"])
         body_ratio = body / last_range
         adx_approx = round(min(50.0, 15.0 + abs(ema_fast - ema_slow) / max(1e-9, avg_range) * 22.0), 1)
 
         if spike_detected:
-            return {"valid": False, "reason": "Fake spike detected — WAIT"}
+            return {"valid": False, "reason": "Abnormal price spike detected — WAIT"}
 
-        if body_ratio < 0.25 or adx_approx < 17.0:
+        if body_ratio < 0.30 or adx_approx < 18.0:
             return {"valid": False, "reason": "Sideways/low-momentum market — WAIT"}
 
-        if ema_fast > ema_slow and momentum > 0 and rsi <= 76.0 and last["close"] >= prev["open"]:
+        if ema_fast > ema_slow and momentum > 0 and last["close"] > last["open"] and 35.0 <= rsi <= 72.0 and last["close"] >= prev["open"]:
             return {
                 "valid": True,
                 "signal": "CALL",
@@ -1157,7 +1183,7 @@ class LiveMarketTechnicalEngine:
                 "source": source,
             }
 
-        if ema_fast < ema_slow and momentum < 0 and rsi >= 24.0 and last["close"] <= prev["open"]:
+        if ema_fast < ema_slow and momentum < 0 and last["close"] < last["open"] and 28.0 <= rsi <= 65.0 and last["close"] <= prev["open"]:
             return {
                 "valid": True,
                 "signal": "PUT",
@@ -1168,7 +1194,7 @@ class LiveMarketTechnicalEngine:
                 "source": source,
             }
 
-        return {"valid": False, "reason": "Mixed indicators — WAIT"}
+        return {"valid": False, "reason": "No high-probability setup — WAIT"}
 
     @staticmethod
     def fetch_binance_candles(binance_pair: str, interval: str = "1m") -> list:
@@ -1177,7 +1203,7 @@ class LiveMarketTechnicalEngine:
             resp = http_session.get(url, timeout=1.1)
             if resp.status_code == 200:
                 rows = resp.json()
-                if isinstance(rows, list) and len(rows) >= 8:
+                if isinstance(rows, list) and len(rows) >= 10:
                     return [
                         {
                             "open": float(r[1]),
@@ -1202,7 +1228,7 @@ class LiveMarketTechnicalEngine:
                 if resp.status_code == 200:
                     data = resp.json()
                     vals = data.get("values")
-                    if isinstance(vals, list) and len(vals) >= 8:
+                    if isinstance(vals, list) and len(vals) >= 10:
                         twelvedata_pool.mark_active(api_key)
                         return [
                             {
@@ -1228,7 +1254,7 @@ class LiveMarketTechnicalEngine:
                 resp = http_session.get(url, timeout=1.1)
                 if resp.status_code == 200:
                     series = resp.json().get("Time Series FX (1min)")
-                    if isinstance(series, dict) and len(series) >= 8:
+                    if isinstance(series, dict) and len(series) >= 10:
                         alphavantage_pool.mark_active(key)
                         ordered = sorted(series.items())[-18:]
                         return [
@@ -1367,7 +1393,7 @@ class NewsAndAIVerifier:
             except Exception:
                 continue
 
-        return True
+        return False
 
 
 def _anti_one_sided_check(session_key: str, proposed_sig: str) -> bool:
@@ -1481,7 +1507,7 @@ def get_signal():
     adx = analysis["adx"]
     ema_bias = analysis["ema_bias"]
 
-    score = 52.0
+    score = 54.0
     if adx >= 20.0:
         score += 12.0
     if (candidate_sig == "CALL" and rsi <= 65.0) or (candidate_sig == "PUT" and rsi >= 35.0):
@@ -1530,7 +1556,7 @@ def get_signal():
         return res
 
     _ping_quantex_health()
-    conf = int(min(94, max(74, round(score))))
+    conf = int(min(94, max(76, round(score))))
     res = jsonify({
         "bot": "RAHAT SNIPER BOT",
         "mode": mode,
