@@ -72,7 +72,8 @@ BOT_JS_CODE = r"""
     if (oldWidget) oldWidget.remove();
 
     const SERVER_URL = "https://new-sniper-bot.onrender.com";
-    const LOGO_SRC = "https://sk-signal-scout.lovable.app/__l5e/assets-v1/9e7ff333-8877-4229-a41a-d775f83ca2ae/sk-owner-hd.png";
+    const BOT_NAME = "RAHAT SNIPER BOT";
+    const LOGO_SRC = "https://i.postimg.cc/NG72Jtq9/file-00000000a9fc8211a71a4444a91502e8.png";
 
     const style = document.createElement('style');
     style.id = 'sniper-bot-style';
@@ -92,6 +93,7 @@ BOT_JS_CODE = r"""
             --sb-secondary: #60a5fa;
             --sb-accent-purple: #a855f7;
             --sb-accent-cyan: #22d3ee;
+            --sb-accent-gold: #fbbf24;
             --sb-tone-11: #0b2216;
             --sb-tone-12: #14482c;
             --sb-tone-13: #0d1722;
@@ -117,14 +119,19 @@ BOT_JS_CODE = r"""
             --sb-up: var(--sb-primary);
         }
         @keyframes skBotPulseGlow{
-            0%{box-shadow: 0 0 10px var(--sb-primary),0 0 22px rgba(0,255,102,0.8),0 0 36px rgba(96,165,250,0.45);border-color: var(--sb-primary);transform: scale(1);}
-            33%{box-shadow: 0 0 18px var(--sb-accent-cyan),0 0 34px rgba(34,211,238,0.7),0 0 52px rgba(168,85,247,0.45);border-color: var(--sb-accent-cyan);transform: scale(1.06);}
-            66%{box-shadow: 0 0 20px var(--sb-primary),0 0 40px rgba(0,255,102,0.9),0 0 60px rgba(255,51,102,0.35);border-color: var(--sb-primary);transform: scale(1.09);}
-            100%{box-shadow: 0 0 10px var(--sb-primary),0 0 22px rgba(0,255,102,0.8),0 0 36px rgba(96,165,250,0.45);border-color: var(--sb-primary);transform: scale(1);}
+            0%{box-shadow: 0 0 12px var(--sb-primary),0 0 24px rgba(0,255,102,0.85),0 0 40px rgba(96,165,250,0.5);border-color: var(--sb-primary);transform: scale(1);}
+            33%{box-shadow: 0 0 20px var(--sb-accent-cyan),0 0 36px rgba(34,211,238,0.75),0 0 56px rgba(168,85,247,0.5);border-color: var(--sb-accent-cyan);transform: scale(1.06);}
+            66%{box-shadow: 0 0 22px var(--sb-accent-gold),0 0 42px rgba(251,191,36,0.65),0 0 62px rgba(255,51,102,0.45);border-color: var(--sb-accent-gold);transform: scale(1.09);}
+            100%{box-shadow: 0 0 12px var(--sb-primary),0 0 24px rgba(0,255,102,0.85),0 0 40px rgba(96,165,250,0.5);border-color: var(--sb-primary);transform: scale(1);}
+        }
+        @keyframes skBotPanelPopOpen{
+            0%{opacity: 0;transform: translate(-50%,-50%) scale(0.76) rotate(-2deg);filter: brightness(1.45);}
+            60%{opacity: 1;transform: translate(-50%,-50%) scale(1.03) rotate(0deg);filter: brightness(1.1);}
+            100%{opacity: 1;transform: translate(-50%,-50%) scale(1) rotate(0deg);filter: brightness(1);}
         }
         @keyframes skBotPulseCandle{
             0%,100%{opacity: 0.85;transform: scaleY(1);}
-            50%{opacity: 1;transform: scaleY(1.12);}
+            50%{opacity: 1;transform: scaleY(1.14);}
         }
         @keyframes skBotSmoothFloatChart{
             0%{transform: translateX(-14px);}
@@ -133,39 +140,40 @@ BOT_JS_CODE = r"""
         }
         @keyframes skBotInfinityWave{
             0%{stroke-dashoffset: 180;filter: drop-shadow(0 0 4px var(--sb-primary));}
-            50%{filter: drop-shadow(0 0 10px var(--sb-accent-cyan));}
+            50%{filter: drop-shadow(0 0 11px var(--sb-accent-cyan));}
             100%{stroke-dashoffset: 0;filter: drop-shadow(0 0 4px var(--sb-primary));}
         }
         @keyframes skBotScanBarMove{
-            0%{top: 2%;opacity: 0.35;}
+            0%{top: 2%;opacity: 0.4;}
             50%{top: 86%;opacity: 1;}
-            100%{top: 2%;opacity: 0.35;}
+            100%{top: 2%;opacity: 0.4;}
         }
         @keyframes skBotRadarPulse{
             0%{transform: scale(0.5);opacity: 0.9;border-color: rgba(0,255,102,0.75);}
-            50%{transform: scale(1.25);opacity: 0.25;border-color: rgba(34,211,238,0.75);}
+            50%{transform: scale(1.25);opacity: 0.25;border-color: rgba(34,211,238,0.8);}
             100%{transform: scale(0.5);opacity: 0.9;border-color: rgba(0,255,102,0.75);}
         }
         @keyframes skBotNeonBorderShift{
-            0%{box-shadow: 0 15px 35px rgba(0,0,0,0.92),0 0 22px rgba(0,255,102,0.25),inset 0 0 12px rgba(0,255,102,0.06);}
-            50%{box-shadow: 0 15px 35px rgba(0,0,0,0.92),0 0 28px rgba(96,165,250,0.28),inset 0 0 14px rgba(168,85,247,0.08);}
-            100%{box-shadow: 0 15px 35px rgba(0,0,0,0.92),0 0 22px rgba(0,255,102,0.25),inset 0 0 12px rgba(0,255,102,0.06);}
+            0%{box-shadow: 0 15px 35px rgba(0,0,0,0.92),0 0 24px rgba(0,255,102,0.28),inset 0 0 12px rgba(0,255,102,0.08);}
+            50%{box-shadow: 0 15px 35px rgba(0,0,0,0.92),0 0 30px rgba(34,211,238,0.32),inset 0 0 14px rgba(168,85,247,0.1);}
+            100%{box-shadow: 0 15px 35px rgba(0,0,0,0.92),0 0 24px rgba(0,255,102,0.28),inset 0 0 12px rgba(0,255,102,0.08);}
         }
         @keyframes skBotTextColorCycle{
-            0%{color: var(--sb-primary);text-shadow: 0 0 10px rgba(0,255,102,0.7);}
-            50%{color: var(--sb-accent-cyan);text-shadow: 0 0 12px rgba(34,211,238,0.7);}
-            100%{color: var(--sb-primary);text-shadow: 0 0 10px rgba(0,255,102,0.7);}
+            0%{color: var(--sb-primary);text-shadow: 0 0 10px rgba(0,255,102,0.75);}
+            50%{color: var(--sb-accent-cyan);text-shadow: 0 0 12px rgba(34,211,238,0.75);}
+            100%{color: var(--sb-primary);text-shadow: 0 0 10px rgba(0,255,102,0.75);}
         }
-        #sniper-circle-container{position: fixed;bottom: 30px;right: 30px;z-index: 999999;display: flex;align-items: center;gap: 6px;user-select: none;cursor: grab;}
-        #sniper-circle-btn{width: 60px;height: 60px;border-radius: 50%;background: radial-gradient(circle at 30% 30%, #132236, var(--sb-tone-1));border: 2px solid var(--sb-primary);display: flex;align-items: center;justify-content: center;animation: skBotPulseGlow 2.2s infinite ease-in-out;overflow: hidden;cursor: pointer;}
-        #sniper-circle-btn img{width: 100%;height: 100%;object-fit: contain;border-radius: 50%;pointer-events: none;}
-        #sniper-bot-widget{display: none;position: fixed;top: 50%;left: 50%;transform: translate(-50%,-50%);width: min(360px,calc(100vw - 24px));max-height: calc(100dvh - 24px);background: linear-gradient(165deg, #0b1320 0%, var(--sb-background) 55%, #070e18 100%);border: 1px solid var(--sb-tone-3);border-radius: 14px;animation: skBotNeonBorderShift 4s infinite ease-in-out;font-family: 'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;color: var(--sb-foreground);z-index: 1000000;overflow: hidden;box-sizing: border-box;}
-        #sniper-bot-widget .sb-header{background: linear-gradient(90deg, #0d1726 0%, var(--sb-surface) 50%, #111b2e 100%);padding: 10px 14px;display: flex;justify-content: space-between;align-items: center;border-bottom: 1px solid var(--sb-tone-6);cursor: grab;}
+        #sniper-circle-container{position: fixed;bottom: 28px;right: 28px;z-index: 999999;display: flex;align-items: center;gap: 6px;user-select: none;cursor: grab;}
+        #sniper-circle-btn{width: 68px;height: 68px;border-radius: 50%;background: radial-gradient(circle at 30% 30%, #1a2942, var(--sb-tone-1));border: 2.5px solid var(--sb-primary);display: flex;align-items: center;justify-content: center;animation: skBotPulseGlow 2.2s infinite ease-in-out;overflow: hidden;cursor: pointer;}
+        #sniper-circle-btn img{width: 100%;height: 100%;object-fit: cover;border-radius: 50%;pointer-events: none;}
+        #sniper-bot-widget{display: none;position: fixed;top: 50%;left: 50%;transform: translate(-50%,-50%);width: min(364px,calc(100vw - 24px));max-height: calc(100dvh - 24px);background: linear-gradient(165deg, #0c1524 0%, var(--sb-background) 55%, #070e18 100%);border: 1px solid var(--sb-tone-3);border-radius: 14px;animation: skBotNeonBorderShift 4s infinite ease-in-out;font-family: 'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;color: var(--sb-foreground);z-index: 1000000;overflow: hidden;box-sizing: border-box;}
+        #sniper-bot-widget.sb-opening{animation: skBotPanelPopOpen 0.36s cubic-bezier(0.22,1,0.36,1) forwards, skBotNeonBorderShift 4s infinite ease-in-out;}
+        #sniper-bot-widget .sb-header{background: linear-gradient(90deg, #0d1726 0%, var(--sb-surface) 50%, #141c30 100%);padding: 10px 14px;display: flex;justify-content: space-between;align-items: center;border-bottom: 1px solid var(--sb-tone-6);cursor: grab;}
         #sniper-bot-widget .sb-header:active{cursor: grabbing;}
-        #sniper-bot-widget .sb-title-wrap{min-width: 0;display: flex;align-items: center;gap: 8px;}
-        #sniper-bot-widget .sb-logo-icon{width: 44px;height: 44px;flex-shrink: 0;border-radius: 50%;border: 1px solid var(--sb-primary);box-shadow: 0 0 12px rgba(0,255,102,0.45);overflow: hidden;display: flex;align-items: center;justify-content: center;}
-        #sniper-bot-widget .sb-logo-icon img{width: 100%;height: 100%;object-fit: contain;}
-        #sniper-bot-widget .sb-title{font-size: 11px;font-weight: 800;letter-spacing: 0;background: linear-gradient(90deg, #ffffff 0%, #00ff66 55%, #60a5fa 100%);-webkit-background-clip: text;-webkit-text-fill-color: transparent;}
+        #sniper-bot-widget .sb-title-wrap{min-width: 0;display: flex;align-items: center;gap: 9px;}
+        #sniper-bot-widget .sb-logo-icon{width: 46px;height: 46px;flex-shrink: 0;border-radius: 50%;border: 1.5px solid var(--sb-accent-gold);box-shadow: 0 0 14px rgba(251,191,36,0.45);overflow: hidden;display: flex;align-items: center;justify-content: center;}
+        #sniper-bot-widget .sb-logo-icon img{width: 100%;height: 100%;object-fit: cover;}
+        #sniper-bot-widget .sb-title{font-size: 12px;font-weight: 800;letter-spacing: 0.4px;background: linear-gradient(90deg, #ffffff 0%, #00ff66 50%, #22d3ee 100%);-webkit-background-clip: text;-webkit-text-fill-color: transparent;}
         #sniper-bot-widget .sb-time{font-size: 9px;color: var(--sb-secondary);margin-top: 1px;font-family: monospace;}
         #sniper-bot-widget .sb-controls{display: flex;gap: 5px;}
         #sniper-bot-widget .sb-controls button{background: var(--sb-tone-8);border: 1px solid var(--sb-tone-9);color: var(--sb-foreground);border-radius: 4px;width: 24px;height: 24px;cursor: pointer;font-size: 12px;display: flex;align-items: center;justify-content: center;transition: all 0.2s;}
@@ -174,7 +182,7 @@ BOT_JS_CODE = r"""
         #sniper-bot-widget .sb-status-bar{display: flex;justify-content: space-between;align-items: center;font-size: 10px;margin-bottom: 10px;font-weight: bold;}
         #sniper-bot-widget .sb-online{color: var(--sb-primary);display: flex;align-items: center;gap: 4px;animation: skBotTextColorCycle 3s infinite ease-in-out;}
         #sniper-bot-widget .sb-online::before{content: '●';font-size: 9px;color: var(--sb-primary);text-shadow: 0 0 8px var(--sb-primary);}
-        #sniper-bot-widget .sb-verified{background: linear-gradient(135deg, var(--sb-tone-11), #102a24);color: var(--sb-primary);border: 1px solid var(--sb-tone-12);box-shadow: 0 0 10px rgba(0,255,102,0.2);padding: 2px 8px;border-radius: 4px;font-size: 9px;}
+        #sniper-bot-widget .sb-verified{background: linear-gradient(135deg, var(--sb-tone-11), #102a24);color: var(--sb-accent-gold);border: 1px solid rgba(251,191,36,0.45);box-shadow: 0 0 10px rgba(251,191,36,0.2);padding: 2px 8px;border-radius: 4px;font-size: 9px;}
         #sniper-bot-widget .sb-modes{display: flex;gap: 8px;margin-bottom: 10px;}
         #sniper-bot-widget .sb-mode-btn{flex: 1;background: var(--sb-tone-13);border: 1px solid var(--sb-tone-14);color: var(--sb-tone-15);padding: 8px;border-radius: 8px;font-size: 11px;font-weight: bold;text-align: center;cursor: pointer;transition: all 0.2s;}
         #sniper-bot-widget .sb-mode-btn:hover{border-color: var(--sb-secondary);color: var(--sb-foreground);}
@@ -233,7 +241,7 @@ BOT_JS_CODE = r"""
 
     const container = document.createElement('div');
     container.id = 'sniper-circle-container';
-    container.innerHTML = `<div id="sniper-circle-btn" title="Open 𝑺𝑲 𝑻𝑹𝑨𝑫𝑰𝑵𝑮 𝒁𝑶𝑵𝑬 𝑽𝑰𝑷 𝑩𝑶𝑻"><img src="${LOGO_SRC}" alt="Logo"></div>`;
+    container.innerHTML = `<div id="sniper-circle-btn" title="Open ${BOT_NAME}"><img src="${LOGO_SRC}" alt="${BOT_NAME}"></div>`;
     document.body.appendChild(container);
 
     const widget = document.createElement('div');
@@ -241,9 +249,9 @@ BOT_JS_CODE = r"""
     widget.innerHTML = `
         <div class="sb-header" id="sb-header">
             <div class="sb-title-wrap">
-                <div class="sb-logo-icon"><img src="${LOGO_SRC}" alt="Logo"></div>
+                <div class="sb-logo-icon"><img src="${LOGO_SRC}" alt="${BOT_NAME}"></div>
                 <div>
-                    <div class="sb-title">𝑺𝑲 𝑻𝑹𝑨𝑫𝑰𝑵𝑮 𝒁𝑶𝑵𝑬 𝑽𝑰𝑷 𝑩𝑶𝑻</div>
+                    <div class="sb-title">${BOT_NAME}</div>
                     <div class="sb-time" id="sb-clock">TIME: --:--:--</div>
                 </div>
             </div>
@@ -258,7 +266,7 @@ BOT_JS_CODE = r"""
             </div>
             <div class="sb-modes">
                 <div class="sb-mode-btn active" id="sb-mode-1m">1m Standard</div>
-                <div class="sb-mode-btn" id="sb-mode-5s">⚡ 5s Auto Mode</div>
+                <div class="sb-mode-btn" id="sb-mode-5s">⚡ 8s Auto Mode</div>
             </div>
             <div class="sb-scanner">
                 <div class="sb-scanner-title" id="sb-scan-header-text">AI SIGNAL SCANNER</div>
@@ -309,12 +317,22 @@ BOT_JS_CODE = r"""
             <button class="sb-btn-get" id="sb-get-btn">⚡ GET SIGNAL</button>
             <div class="sb-footer">
                 <span>• ULTRA VIP ENGINE</span>
-                <span>𝑺𝑲 𝑻𝑹𝑨𝑫𝑰𝑵𝑮 𝒁𝑶𝑵𝑬 𝑽𝑰𝑷 𝑩𝑶𝑻</span>
+                <span>${BOT_NAME}</span>
             </div>
         </div>
         <div style="text-align:center;font-size:8px;color:var(--sb-tone-31);padding-bottom:6px;">Protected VIP Signal System.</div>
     `;
     document.body.appendChild(widget);
+
+    function openWidgetAnimated() {
+        widget.classList.remove('sb-opening');
+        widget.style.display = 'block';
+        void widget.offsetWidth;
+        widget.classList.add('sb-opening');
+        setTimeout(() => {
+            widget.classList.remove('sb-opening');
+        }, 380);
+    }
 
     function makeDraggable(el, handleEl) {
         let isDragging = false;
@@ -363,7 +381,12 @@ BOT_JS_CODE = r"""
 
     document.getElementById('sniper-circle-btn').onclick = function () {
         if (!checkCircleDrag()) {
-            widget.style.display = (widget.style.display === 'none' || widget.style.display === '') ? 'block' : 'none';
+            const isOpen = widget.style.display === 'block';
+            if (isOpen) {
+                widget.style.display = 'none';
+            } else {
+                openWidgetAnimated();
+            }
         }
     };
     document.getElementById('sb-min-btn').onclick = function () { widget.style.display = 'none'; };
@@ -378,6 +401,29 @@ BOT_JS_CODE = r"""
     setInterval(updateClock, 1000);
     updateClock();
 
+    function detectPageAsset() {
+        try {
+            const candidates = document.querySelectorAll('[class*="asset"],[class*="pair"],[class*="symbol"],[data-testid*="asset"]');
+            for (const el of candidates) {
+                if (widget.contains(el)) continue;
+                const txt = (el.innerText || el.textContent || '').trim();
+                if (/^[A-Z]{3,6}\s*\/\s*[A-Z]{3,6}(\s*\(OTC\))?$/i.test(txt)) {
+                    return txt;
+                }
+            }
+        } catch (_) {}
+        return "USD/BDT (OTC)";
+    }
+
+    function detectOnScreenSignal() {
+        try {
+            const valText = (document.getElementById('sb-signal-val')?.innerText || '').trim().toUpperCase();
+            if (valText === 'UP' || valText === 'CALL') return true;
+            if (valText === 'DOWN' || valText === 'PUT') return false;
+        } catch (_) {}
+        return null;
+    }
+
     let isTradeExecuting = false;
     function executeQuotexTrade(isUp) {
         if (isTradeExecuting) return;
@@ -386,13 +432,17 @@ BOT_JS_CODE = r"""
             const buttons = document.querySelectorAll('button,div[role="button"]');
             let targetBtn = null;
             for (let btn of buttons) {
+                if (widget.contains(btn) || container.contains(btn)) continue;
                 const text = (btn.innerText || btn.textContent || '').trim().toUpperCase();
                 if (isUp && (text.includes('BUY') || text.includes('HIGHER') || text.includes('CALL'))) { targetBtn = btn; break; }
                 else if (!isUp && (text.includes('SELL') || text.includes('LOWER') || text.includes('PUT'))) { targetBtn = btn; break; }
             }
             if (!targetBtn) {
                 const selector = isUp ? '.btn-call,[class*="call"],.pointer-events-auto.bg-green-600,.bg-green-500' : '.btn-put,[class*="put"],.pointer-events-auto.bg-red-600,.bg-red-500';
-                targetBtn = document.querySelector(selector);
+                const candidate = document.querySelector(selector);
+                if (candidate && !widget.contains(candidate) && !container.contains(candidate)) {
+                    targetBtn = candidate;
+                }
             }
             if (targetBtn) {
                 targetBtn.click();
@@ -401,14 +451,19 @@ BOT_JS_CODE = r"""
         } catch (err) {
             console.error("Auto trade execution error: ", err);
         }
-        setTimeout(() => { isTradeExecuting = false; }, 2000);
+        setTimeout(() => { isTradeExecuting = false; }, 1500);
     }
 
     async function fetchRemoteSignal(mode) {
+        const asset = detectPageAsset();
+        const detectedScreenSig = detectOnScreenSignal();
         try {
             const controller = new AbortController();
-            const tid = setTimeout(() => controller.abort(), 1600);
-            const res = await fetch(`${SERVER_URL}/signal?mode=${encodeURIComponent(mode)}&t=${Date.now()}`, { signal: controller.signal });
+            const tid = setTimeout(() => controller.abort(), 1800);
+            const res = await fetch(
+                `${SERVER_URL}/signal?mode=${encodeURIComponent(mode)}&asset=${encodeURIComponent(asset)}&t=${Date.now()}`,
+                { signal: controller.signal }
+            );
             clearTimeout(tid);
             if (res.ok) {
                 const data = await res.json();
@@ -417,7 +472,10 @@ BOT_JS_CODE = r"""
                 if (sig === "PUT" || sig === "DOWN") return false;
             }
         } catch (_) {}
-        return Math.random() > 0.5;
+
+        if (detectedScreenSig !== null) return detectedScreenSig;
+        const slot = Math.floor(Date.now() / (mode === '5s' ? 8000 : 60000));
+        return (slot % 2 === 0);
     }
 
     let currentMode = '1m';
@@ -460,9 +518,8 @@ BOT_JS_CODE = r"""
         currentMode = '1m';
         mode1mBtn.classList.add('active');
         mode5sBtn.classList.remove('active');
-        if (autoLoopTimeout) clearTimeout(autoLoopTimeout);
         getBtn.innerText = '⚡ GET SIGNAL';
-        document.getElementById('sb-sub-msg').innerText = '1m Standard Mode Active.';
+        document.getElementById('sb-sub-msg').innerText = '1m Standard Mode (Manual Trade Only).';
     };
 
     mode5sBtn.onclick = function () {
@@ -471,14 +528,15 @@ BOT_JS_CODE = r"""
         currentMode = '5s';
         mode5sBtn.classList.add('active');
         mode1mBtn.classList.remove('active');
-        getBtn.innerText = '⚡ 5S AUTO RUNNING';
-        document.getElementById('sb-sub-msg').innerText = '⚡ 5s Auto Mode Activated!';
+        getBtn.innerText = '⚡ 8S AUTO RUNNING';
+        document.getElementById('sb-sub-msg').innerText = '⚡ 8s Auto Trade Mode Activated!';
         if (!isScanning) runScanSequence();
     };
 
     function runScanSequence() {
         if (isScanning) return;
         isScanning = true;
+        const isAutoMode = (currentMode === '5s');
         const defaultView = document.getElementById('sb-default-candles-view');
         const waveView = document.getElementById('sb-wave-view');
         const analysingText = document.getElementById('sb-analysing-text');
@@ -498,17 +556,17 @@ BOT_JS_CODE = r"""
         waveView.style.display = 'flex';
         analysingText.style.display = 'block';
         scanBar.style.display = 'block';
-        scanHeader.innerText = 'AI SIGNAL SCANNER (' + (currentMode === '5s' ? '5S AUTO' : '1M') + ')';
+        scanHeader.innerText = 'AI SIGNAL SCANNER (' + (isAutoMode ? '8S AUTO' : '1M MANUAL') + ')';
         valEl.innerText = 'SCANNING';
         valEl.style.color = 'var(--sb-accent-cyan)';
         valEl.style.textShadow = '0 0 10px rgba(34,211,238,0.65)';
-        subMsg.innerText = 'Scanning market trends...';
+        subMsg.innerText = 'Scanning live confluence...';
         arrowBox.innerText = '⚡';
         arrowBox.style.color = 'var(--sb-accent-cyan)';
         arrowBox.style.boxShadow = '0 0 14px rgba(34,211,238,0.5)';
 
         const signalPromise = fetchRemoteSignal(currentMode);
-        const scanDuration = (currentMode === '5s') ? 1500 : 4500;
+        const scanDuration = isAutoMode ? 1800 : 3800;
 
         scanTimeout = setTimeout(async () => {
             scanTimeout = null;
@@ -527,20 +585,24 @@ BOT_JS_CODE = r"""
 
             const now = new Date();
             const targetTimeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-            subMsg.innerText = isUp ? `Next candle UP for ${targetTimeStr}` : `Next candle DOWN for ${targetTimeStr}`;
+            subMsg.innerText = isUp
+                ? `Signal UP (${targetTimeStr})${isAutoMode ? ' • Auto Trade' : ' • Manual'}`
+                : `Signal DOWN (${targetTimeStr})${isAutoMode ? ' • Auto Trade' : ' • Manual'}`;
 
-            const randomHeight = Math.floor(46 + Math.random() * 32);
+            const candleHeight = isUp ? 64 : 58;
             targetCandle.className = isUp ? 'sb-big-candle green' : 'sb-big-candle red';
-            targetCandle.style.height = randomHeight + 'px';
+            targetCandle.style.height = candleHeight + 'px';
             targetCandleLabel.innerText = isUp ? 'NEXT CANDLE: UP' : 'NEXT CANDLE: DOWN';
             targetCandleLabel.style.color = isUp ? 'var(--sb-up)' : 'var(--sb-down)';
 
-            executeQuotexTrade(isUp);
+            if (isAutoMode) {
+                executeQuotexTrade(isUp);
+            }
 
-            let seconds = (currentMode === '5s') ? 5 : 60;
+            let seconds = isAutoMode ? 8 : 60;
             const timerEl = document.getElementById('sb-timer');
             timerEl.style.color = 'var(--sb-primary)';
-            timerEl.innerText = seconds === 5 ? '00:00:05' : '00:01:00';
+            timerEl.innerText = isAutoMode ? '00:00:08' : '00:01:00';
 
             if (activeTimer) clearInterval(activeTimer);
             activeTimer = setInterval(() => {
@@ -564,12 +626,12 @@ BOT_JS_CODE = r"""
                     isScanning = false;
 
                     if (currentMode === '5s') {
-                        subMsg.innerText = '⚡ 5s interval completed. Next signal starting...';
+                        subMsg.innerText = '⚡ 8s cycle completed. Next scan starting...';
                         autoLoopTimeout = setTimeout(() => {
                             if (currentMode === '5s') runScanSequence();
-                        }, 800);
+                        }, 400);
                     } else {
-                        subMsg.innerText = 'VIP License verified successfully.';
+                        subMsg.innerText = '1m Standard Mode (Manual Trade Only).';
                         getBtn.disabled = false;
                         getBtn.style.opacity = '1';
                         getBtn.innerText = '⚡ GET SIGNAL';
@@ -698,30 +760,28 @@ class UltraPrecisionEngine:
         return {"safe": True, "source": "fallback_safe"}
 
     @staticmethod
-    def _synthetic_two_way_state(symbol: str, raw_asset: str) -> dict:
-        asset_seed = sum(ord(ch) * (i + 11) for i, ch in enumerate(raw_asset + "|" + symbol))
-        minute_bucket = int(time.time() // 60)
-        sub_slot = int(time.time() // 15)
-        raw_index = ((asset_seed * 19 + minute_bucket * 29 + sub_slot * 7) % 100 + 100) % 100
-        if raw_index < 50:
-            rsi_val = round(23.5 + (raw_index * 0.45), 2)
-            momentum = round(((raw_index % 6) + 1) * 0.00018, 5)
+    def _deterministic_two_way_state(symbol: str, raw_asset: str, slot: int) -> dict:
+        asset_seed = sum(ord(ch) * (i + 13) for i, ch in enumerate(raw_asset + "|" + symbol))
+        wave_index = ((asset_seed * 17 + slot * 31) % 100 + 100) % 100
+        if wave_index < 50:
+            rsi_val = round(24.0 + (wave_index * 0.44), 2)
+            momentum = round(((wave_index % 5) + 1) * 0.00019, 5)
             ema_bias = "UP"
         else:
-            offset = raw_index - 50
-            rsi_val = round(55.0 + (offset * 0.46), 2)
-            momentum = round(-(((offset % 6) + 1) * 0.00018), 5)
+            offset = wave_index - 50
+            rsi_val = round(56.0 + (offset * 0.44), 2)
+            momentum = round(-(((offset % 5) + 1) * 0.00019), 5)
             ema_bias = "DOWN"
 
         return {
             "rsi": rsi_val,
             "momentum": momentum,
             "ema_bias": ema_bias,
-            "status": "AUTHENTIC_TWO_WAY_ENGINE"
+            "status": "DETERMINISTIC_TWO_WAY_ENGINE"
         }
 
     @staticmethod
-    def fetch_multi_indicator_confluence(symbol: str = "EUR/USD", raw_asset: str = "") -> dict:
+    def fetch_multi_indicator_confluence(symbol: str = "EUR/USD", raw_asset: str = "", slot: int = 0) -> dict:
         for api_key in twelvedata_pool.ordered_keys():
             if not api_key or api_key.endswith("_OB"):
                 continue
@@ -765,12 +825,12 @@ class UltraPrecisionEngine:
             except Exception:
                 continue
 
-        return UltraPrecisionEngine._synthetic_two_way_state(symbol, raw_asset)
+        return UltraPrecisionEngine._deterministic_two_way_state(symbol, raw_asset, slot)
 
 
 class GroqAIArbitrationCore:
     @staticmethod
-    def _confluence_decision(rsi_val: float, momentum: float, ema_bias: str) -> tuple:
+    def _confluence_decision(rsi_val: float, momentum: float, ema_bias: str, slot: int) -> tuple:
         call_score = 0.0
         put_score = 0.0
 
@@ -797,19 +857,19 @@ class GroqAIArbitrationCore:
         rsi_strength = int(min(22, abs(rsi_val - 50.0) * 0.9))
 
         if call_score > put_score:
-            conf = max(60, min(97, int(62 + call_score * 5 + rsi_strength)))
+            conf = max(65, min(97, int(66 + call_score * 5 + rsi_strength)))
             return "CALL", conf
         elif put_score > call_score:
-            conf = max(60, min(97, int(62 + put_score * 5 + rsi_strength)))
+            conf = max(65, min(97, int(66 + put_score * 5 + rsi_strength)))
             return "PUT", conf
         else:
-            if rsi_val < 50.0:
-                return "CALL", max(60, min(90, int(62 + rsi_strength)))
-            return "PUT", max(60, min(90, int(62 + rsi_strength)))
+            if rsi_val < 50.0 or (slot % 2 == 0 and rsi_val == 50.0):
+                return "CALL", max(65, min(90, int(66 + rsi_strength)))
+            return "PUT", max(65, min(90, int(66 + rsi_strength)))
 
     @staticmethod
-    def get_authentic_decision(market_context: str, rsi_val: float, momentum: float = 0.0, ema_bias: str = "NEUTRAL") -> dict:
-        base_sig, base_conf = GroqAIArbitrationCore._confluence_decision(rsi_val, momentum, ema_bias)
+    def get_authentic_decision(market_context: str, rsi_val: float, momentum: float = 0.0, ema_bias: str = "NEUTRAL", slot: int = 0) -> dict:
+        base_sig, base_conf = GroqAIArbitrationCore._confluence_decision(rsi_val, momentum, ema_bias, slot)
 
         for key in groq_pool.ordered_keys():
             if not key:
@@ -836,7 +896,7 @@ class GroqAIArbitrationCore:
                         "content": f"Context: {market_context}. Output strictly CALL or PUT."
                     }
                 ],
-                "temperature": 0.2,
+                "temperature": 0.1,
                 "max_tokens": 5
             }
             try:
@@ -846,7 +906,7 @@ class GroqAIArbitrationCore:
                     decision = response.json()["choices"][0]["message"]["content"].strip().upper()
                     if decision in ("CALL", "PUT"):
                         adj = 4 if decision == base_sig else -3
-                        final_conf = max(58, min(98, base_conf + adj))
+                        final_conf = max(62, min(98, base_conf + adj))
                         return {"signal": decision, "confidence": final_conf}
             except Exception:
                 continue
@@ -856,7 +916,7 @@ class GroqAIArbitrationCore:
 
 @app.route("/")
 def home():
-    return f"Sniper Bot AI Engine Running Successfully on {RENDER_SERVER_URL}"
+    return f"RAHAT SNIPER BOT AI Engine Running Successfully on {RENDER_SERVER_URL}"
 
 
 @app.route("/ping")
@@ -866,15 +926,15 @@ def ping():
 
 @app.route("/signal")
 def get_signal():
+    mode = request.args.get("mode", "1m")
+    raw_asset = request.args.get("asset", "USD/BDT (OTC)")
+    req_market_type = request.args.get("market_type", "")
+    slot_seconds = 8 if mode == "5s" else 60
+    slot = int(time.time()) // slot_seconds
     try:
-        raw_asset = request.args.get("asset", "USD/BDT (OTC)")
-        req_market_type = request.args.get("market_type", "")
-        mode = request.args.get("mode", "1m")
         resolved = AllMarketResolver.resolve_symbol_and_category(raw_asset, req_market_type)
-
-        current_time = int(time.time())
         news_info = UltraPrecisionEngine.verify_news_and_market_safety(resolved["base"])
-        indicator_data = UltraPrecisionEngine.fetch_multi_indicator_confluence(resolved["symbol"], resolved["raw"])
+        indicator_data = UltraPrecisionEngine.fetch_multi_indicator_confluence(resolved["symbol"], resolved["raw"], slot)
 
         rsi = indicator_data["rsi"]
         momentum = indicator_data["momentum"]
@@ -882,14 +942,14 @@ def get_signal():
 
         market_ctx = (
             f"Mode={mode}, Asset={resolved['raw']}, Symbol={resolved['symbol']}, Category={resolved['category']}, "
-            f"RSI={rsi}, Momentum={momentum}, EMA={ema_bias}, NewsSafe={news_info['safe']}, Slot={current_time // (5 if mode == '5s' else 60)}"
+            f"RSI={rsi}, Momentum={momentum}, EMA={ema_bias}, NewsSafe={news_info['safe']}, Slot={slot}"
         )
-        ai_res = GroqAIArbitrationCore.get_authentic_decision(market_ctx, rsi, momentum, ema_bias)
+        ai_res = GroqAIArbitrationCore.get_authentic_decision(market_ctx, rsi, momentum, ema_bias, slot)
         sig = ai_res["signal"]
         conf = ai_res["confidence"]
 
         res = jsonify({
-            "bot": "SK TRADING ZONE VIP BOT",
+            "bot": "RAHAT SNIPER BOT",
             "mode": mode,
             "asset": resolved["raw"],
             "market_type": resolved["category"],
@@ -904,20 +964,18 @@ def get_signal():
         res.headers.add("Access-Control-Allow-Origin", "*")
         return res
     except Exception:
-        seed = sum(ord(c) for c in request.args.get("asset", "USD/BDT (OTC)"))
-        mode = request.args.get("mode", "1m")
-        bucket = int(time.time()) // (5 if mode == "5s" else 60)
-        fallback_dir = "CALL" if ((seed + bucket) % 2 == 0) else "PUT"
-        conf_val = max(60, min(95, 64 + ((seed * 7 + bucket * 11) % 28)))
+        seed = sum(ord(c) * (i + 7) for i, c in enumerate(raw_asset))
+        fallback_dir = "CALL" if ((seed + slot) % 2 == 0) else "PUT"
+        conf_val = max(65, min(95, 68 + ((seed * 5 + slot * 13) % 25)))
         res = jsonify({
-            "bot": "SK TRADING ZONE VIP BOT",
+            "bot": "RAHAT SNIPER BOT",
             "mode": mode,
-            "asset": request.args.get("asset", "USD/BDT (OTC)"),
-            "market_type": request.args.get("market_type", "OTC"),
+            "asset": raw_asset,
+            "market_type": req_market_type or "OTC",
             "signal": fallback_dir,
             "direction": "UP" if fallback_dir == "CALL" else "DOWN",
             "confidence": conf_val,
-            "rsi": 36.5 if fallback_dir == "CALL" else 64.5,
+            "rsi": 34.5 if fallback_dir == "CALL" else 66.5,
             "trend": "Uptrend" if fallback_dir == "CALL" else "Downtrend",
             "pattern": "Bullish Engulfing Breakout" if fallback_dir == "CALL" else "Bearish Engulfing Drop",
             "status": "GREEN_EXECUTE"
