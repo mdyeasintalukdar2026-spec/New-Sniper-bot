@@ -1,6 +1,5 @@
 from flask import Flask, jsonify, make_response, request
 import requests
-import hashlib
 import time
 import os
 import logging
@@ -17,15 +16,15 @@ logger = logging.getLogger("RahatSniperBotEngine")
 RENDER_SERVER_URL = os.environ.get("RENDER_SERVER_URL", "https://new-sniper-bot.onrender.com")
 BOT_ACCESS_KEY = os.environ.get("BOT_ACCESS_KEY", "RA-VIP-2026").strip()
 MAX_CONSECUTIVE_SAME_SIDE = max(1, min(2, int(os.environ.get("MAX_CONSECUTIVE_SAME_SIDE", "2"))))
+MIN_CONFLUENCE_SCORE = float(os.environ.get("MIN_CONFLUENCE_SCORE", "72.0"))
+TIMEZONE_OFFSET = float(os.environ.get("QX_TZ", "6"))
 
-QX_API_KEY = os.environ.get("QX_API_KEY", "qx_live_1xxOcsg5_3vEavHfZwAkGufh9NLLWJhUqG3T6H6oCEuoDWeJV")
+BINANCE_REST_API = os.environ.get("BINANCE_REST_API", "https://api.api.binance.com/api/v3/klines")
+QUANTEX_API_BASE_URL = os.environ.get("QUANTEX_API_BASE_URL", "https://api.quantexbot.pro")
 QUANTEX_BOT_PRO_LIVE_KEY = os.environ.get(
     "QUANTEX_BOT_PRO_LIVE_KEY",
     "qx_live_sSoQiF7Q_q7m3UtNGyfzkCIOuEIueVVJUSABQsnbiJdF2dbCf"
 )
-MASSIVE_POLYGON_API_KEY = os.environ.get("MASSIVE_POLYGON_API_KEY", "28LdpOxNKTPftHPp33pNiWY1mCazSyIg")
-ALPHA_VANTAGE_API_KEY = os.environ.get("ALPHA_VANTAGE_API_KEY", "QOLV0110YZ1XMW3F")
-FRED_API_KEY = os.environ.get("FRED_KEY", "d37d3ed2255f2f5a9fb756c7b5f0b663")
 
 GROQ_API_KEYS = [
     k.strip() for k in [
@@ -45,8 +44,6 @@ FINNHUB_API_KEYS = [
         "db75m8pr01qptb5nip7gdb75m8pr01qptb5nip80",
         "dc17759r01qgfid6krp0dc17759r01qgfid6krpg",
         "dbvq9nhr01qgh2a6mad0dbvq9nhr01qgh2a6madg",
-        "dbqbhm1r01qn88eevh60dbqbhm1r01qn88eevh6g",
-        "db7mni1r01qptb5s6a50db7mni1r01qptb5s6a5g",
     ] if k and k.strip()
 ]
 
@@ -58,6 +55,14 @@ TWELVE_DATA_KEYS = [
         "3f5673d40cf540468854a69289a8f400",
         "06dbf58c093f48ff8dc364467902fa64",
         "7f999c08bf1442cfba08a8e1fd0cfd61",
+    ] if k and k.strip()
+]
+
+ALPHA_VANTAGE_KEYS = [
+    k.strip() for k in [
+        os.environ.get("ALPHA_VANTAGE_KEY", "QOLV0110YZ1XMW3F"),
+        "L8HPO9ECSCIB2JWQ",
+        "WWVFS64EUE341DNK",
     ] if k and k.strip()
 ]
 
@@ -74,17 +79,11 @@ OPENROUTER_API_KEYS = [
     k.strip() for k in [
         os.environ.get("OPENROUTER_API_KEY", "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"),
         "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",
-        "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",
         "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",
     ] if k and k.strip()
 ]
 
-TIMEZONE_OFFSET = float(os.environ.get("QX_TZ", "6"))
-
 http_session = requests.Session()
-if QX_API_KEY:
-    http_session.headers["Authorization"] = f"Bearer {QX_API_KEY}"
-
 SESSION_STATE = {}
 
 
@@ -619,13 +618,13 @@ BOT_JS_CODE = r"""
 
         verifiedKey = enteredKey;
         authStatus.style.color = '#00ff66';
-        authStatus.textContent = 'Successful! Opening bot...';
+        authStatus.textContent = 'Successful! Bot icon ready.';
 
         setTimeout(() => {
             passModal.remove();
+            widget.style.display = 'none';
             container.style.display = 'flex';
-            openWidgetAnimated();
-        }, 500);
+        }, 450);
     }
 
     activateBtn.onclick = handleActivate;
@@ -705,14 +704,15 @@ BOT_JS_CODE = r"""
     updateClock();
 
     function detectMarketSnapshot() {
-        let asset = "USD/BDT (OTC)";
-        let chartContext = "";
+        let asset = "EUR/USD";
+        let timeframe = "";
+        let payout = 85;
         try {
             const candidates = document.querySelectorAll('[class*="asset"],[class*="pair"],[class*="symbol"],[data-testid*="asset"],header button,header span');
             for (const el of candidates) {
                 if (widget.contains(el) || passModal.contains(el)) continue;
                 const txt = (el.innerText || el.textContent || '').trim();
-                if (/^[A-Z]{2,6}\s*\/\s*[A-Z]{2,6}(\s*\(OTC\))?$/i.test(txt) || /^[A-Z]{3,10}(USDT|USD|OTC)$/i.test(txt)) {
+                if (/^[A-Z]{2,6}\s*\/\s*[A-Z]{2,6}(\s*\(OTC\))?$/i.test(txt) || /^[A-Z]{3,12}(USDT|USD|OTC)$/i.test(txt)) {
                     asset = txt;
                     break;
                 }
@@ -722,12 +722,15 @@ BOT_JS_CODE = r"""
                 if (widget.contains(el) || passModal.contains(el)) continue;
                 const t = (el.innerText || el.textContent || '').trim();
                 if (/^(5s|10s|15s|30s|1m|2m|5m)$/i.test(t) && (el.getAttribute('aria-pressed') === 'true' || /active|selected|current/i.test(el.className || ''))) {
-                    chartContext = t;
+                    timeframe = t;
                     break;
                 }
             }
+            const bodyText = document.body ? document.body.innerText : "";
+            const payoutMatch = bodyText.match(/(8\d|9\d)\s*%/);
+            if (payoutMatch) payout = parseFloat(payoutMatch[1]);
         } catch (_) {}
-        return { asset, chartContext };
+        return { asset, timeframe, payout };
     }
 
     let isTradeExecuting = false;
@@ -760,50 +763,27 @@ BOT_JS_CODE = r"""
         setTimeout(() => { isTradeExecuting = false; }, 1000);
     }
 
-    let lastClientDir = null;
-    let lastClientCount = 0;
-
-    function balancedLocalSignal(mode, asset) {
-        const slot = Math.floor(Date.now() / (mode === '5s' ? 5000 : 60000));
-        let seed = slot * 13 + mode.length * 7;
-        for (let i = 0; i < asset.length; i++) seed += asset.charCodeAt(i) * (i + 3);
-        let dir = (seed % 2 === 0);
-        if (lastClientCount >= 2 && dir === lastClientDir) {
-            dir = !dir;
-        }
-        if (dir === lastClientDir) lastClientCount += 1;
-        else { lastClientDir = dir; lastClientCount = 1; }
-        return { isUp: dir, noTrade: false, reason: `${asset} • Confluence Synced`, conf: 85 + (seed % 8) };
-    }
-
     async function fetchRemoteSignal(mode) {
         const snap = detectMarketSnapshot();
-        const fallback = balancedLocalSignal(mode, snap.asset);
         try {
             const controller = new AbortController();
-            const tid = setTimeout(() => controller.abort(), 850);
-            const url = `${SERVER_URL}/signal?mode=${encodeURIComponent(mode)}&asset=${encodeURIComponent(snap.asset)}&tf=${encodeURIComponent(snap.chartContext)}&key=${encodeURIComponent(verifiedKey)}&t=${Date.now()}`;
+            const tid = setTimeout(() => controller.abort(), 1400);
+            const url = `${SERVER_URL}/signal?mode=${encodeURIComponent(mode)}&asset=${encodeURIComponent(snap.asset)}&tf=${encodeURIComponent(snap.timeframe)}&payout=${encodeURIComponent(snap.payout)}&key=${encodeURIComponent(verifiedKey)}&t=${Date.now()}`;
             const reqPromise = fetch(url, { signal: controller.signal }).then((r) => r.ok ? r.json() : null).catch(() => null);
-            const data = await Promise.race([reqPromise, new Promise((r) => setTimeout(() => r(null), 900))]);
+            const data = await Promise.race([reqPromise, new Promise((r) => setTimeout(() => r(null), 1450))]);
             clearTimeout(tid);
             if (data) {
                 const sig = String(data.signal || "").toUpperCase();
                 if (sig === "CALL" || sig === "UP") {
-                    lastClientDir = true;
-                    lastClientCount = 1;
-                    return { isUp: true, noTrade: false, reason: data.reason || `${snap.asset} • UP`, conf: data.confidence || 87 };
+                    return { isUp: true, noTrade: false, reason: data.reason || `${snap.asset} • UP`, conf: data.confidence || 82 };
                 }
                 if (sig === "PUT" || sig === "DOWN") {
-                    lastClientDir = false;
-                    lastClientCount = 1;
-                    return { isUp: false, noTrade: false, reason: data.reason || `${snap.asset} • DOWN`, conf: data.confidence || 87 };
+                    return { isUp: false, noTrade: false, reason: data.reason || `${snap.asset} • DOWN`, conf: data.confidence || 82 };
                 }
-                if (sig === "NO_TRADE") {
-                    return fallback;
-                }
+                return { isUp: null, noTrade: true, reason: data.reason || "No confirmed setup — WAIT", conf: 0 };
             }
         } catch (_) {}
-        return fallback;
+        return { isUp: null, noTrade: true, reason: "Live market data unavailable — WAIT", conf: 0 };
     }
 
     let currentMode = '1m';
@@ -885,7 +865,7 @@ BOT_JS_CODE = r"""
         valEl.innerText = 'SCANNING';
         valEl.style.color = 'var(--sb-accent-cyan)';
         valEl.style.textShadow = '0 0 12px rgba(0,240,255,0.8)';
-        subMsg.innerText = 'Checking multi-layer confluence...';
+        subMsg.innerText = 'Verifying real market confluence...';
         arrowBox.innerText = '⚡';
         arrowBox.style.color = 'var(--sb-accent-cyan)';
         arrowBox.style.boxShadow = '0 0 14px rgba(0,240,255,0.6)';
@@ -893,24 +873,42 @@ BOT_JS_CODE = r"""
         let resolvedResult = null;
         fetchRemoteSignal(currentMode).then((res) => { resolvedResult = res; });
 
-        const scanDuration = isAutoTradeMode ? 1050 : 1900;
+        const scanDuration = isAutoTradeMode ? 1100 : 1800;
 
         scanTimeout = setTimeout(async () => {
             scanTimeout = null;
             if (!resolvedResult) {
                 resolvedResult = await Promise.race([
                     fetchRemoteSignal(currentMode),
-                    new Promise((r) => setTimeout(() => r(balancedLocalSignal(currentMode, detectMarketSnapshot().asset)), 250))
+                    new Promise((r) => setTimeout(() => r({ isUp: null, noTrade: true, reason: "No confirmed setup — WAIT", conf: 0 }), 350))
                 ]);
             }
 
             waveView.style.display = 'none';
             analysingText.style.display = 'none';
             scanBar.style.display = 'none';
+
+            if (!resolvedResult || resolvedResult.noTrade || typeof resolvedResult.isUp !== 'boolean') {
+                singleCandleView.style.display = 'none';
+                defaultView.style.display = 'block';
+                valEl.innerText = 'WAIT';
+                valEl.style.color = '#ffd000';
+                valEl.style.textShadow = 'none';
+                arrowBox.innerText = '⏸';
+                arrowBox.style.color = '#ffd000';
+                subMsg.innerText = (resolvedResult && resolvedResult.reason) || 'No confirmed setup — WAIT';
+                document.getElementById('sb-timer').innerText = '--:--:--';
+                getBtn.disabled = false;
+                getBtn.style.opacity = '1';
+                getBtn.innerText = '⚡ GET SIGNAL';
+                isScanning = false;
+                return;
+            }
+
+            const isUp = resolvedResult.isUp;
             singleCandleView.style.display = 'flex';
             void singleCandleView.offsetWidth;
 
-            const isUp = Boolean(resolvedResult && resolvedResult.isUp);
             valEl.innerText = isUp ? 'UP' : 'DOWN';
             valEl.style.color = isUp ? 'var(--sb-up)' : 'var(--sb-down)';
             valEl.style.textShadow = isUp ? '0 0 14px rgba(0,255,102,0.85)' : '0 0 14px rgba(255,36,104,0.85)';
@@ -920,7 +918,7 @@ BOT_JS_CODE = r"""
 
             const now = new Date();
             const targetTimeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-            subMsg.innerText = `${isUp ? 'UP' : 'DOWN'} (${resolvedResult.conf || 86}%) • ${targetTimeStr}${isAutoTradeMode ? ' • Auto' : ' • Manual'}`;
+            subMsg.innerText = `${isUp ? 'UP' : 'DOWN'} (${resolvedResult.conf || 82}%) • ${targetTimeStr}${isAutoTradeMode ? ' • Auto' : ' • Manual'}`;
 
             const candleHeight = isUp ? 54 : 48;
             targetCandle.className = isUp ? 'sb-big-candle green' : 'sb-big-candle red';
@@ -993,26 +991,26 @@ class APIPoolManager:
 groq_pool = APIPoolManager(GROQ_API_KEYS)
 finnhub_pool = APIPoolManager(FINNHUB_API_KEYS)
 twelvedata_pool = APIPoolManager(TWELVE_DATA_KEYS)
+alphavantage_pool = APIPoolManager(ALPHA_VANTAGE_KEYS)
 gemini_pool = APIPoolManager(GEMINI_API_KEYS)
 openrouter_pool = APIPoolManager(OPENROUTER_API_KEYS)
 
 
 class AllMarketResolver:
     CRYPTO_MAP = {
-        "BTC": "BTC/USD",
-        "ETH": "ETH/USD",
-        "SOL": "SOL/USD",
-        "XRP": "XRP/USD",
-        "LTC": "LTC/USD",
-        "ADA": "ADA/USD",
-        "DOGE": "DOGE/USD",
-        "BNB": "BNB/USD",
-        "AVAX": "AVAX/USD",
-        "DOT": "DOT/USD",
-        "LINK": "LINK/USD",
-        "TON": "TON/USD",
-        "TRX": "TRX/USD",
-        "SUI": "SUI/USD",
+        "BTC": ("BTC/USD", "BTCUSDT"),
+        "ETH": ("ETH/USD", "ETHUSDT"),
+        "SOL": ("SOL/USD", "SOLUSDT"),
+        "XRP": ("XRP/USD", "XRPUSDT"),
+        "LTC": ("LTC/USD", "LTCUSDT"),
+        "ADA": ("ADA/USD", "ADAUSDT"),
+        "DOGE": ("DOGE/USD", "DOGEUSDT"),
+        "BNB": ("BNB/USD", "BNBUSDT"),
+        "AVAX": ("AVAX/USD", "AVAXUSDT"),
+        "DOT": ("DOT/USD", "DOTUSDT"),
+        "LINK": ("LINK/USD", "LINKUSDT"),
+        "TON": ("TON/USD", "TONUSDT"),
+        "TRX": ("TRX/USD", "TRXUSDT"),
     }
     COMMODITY_MAP = {
         "XAU": "XAU/USD",
@@ -1025,188 +1023,279 @@ class AllMarketResolver:
     }
 
     @classmethod
-    def resolve_symbol_and_category(cls, asset: str, market_type: str = "") -> dict:
-        raw = (asset or "USD/BDT (OTC)").strip()
+    def resolve(cls, asset: str, payout: float = 85.0) -> dict:
+        raw = (asset or "EUR/USD").strip()
         upper = raw.upper()
         cleaned = upper.replace("(OTC)", "").replace("OTC", "").replace("-", "/").strip()
 
-        if "OTC" in upper or market_type.upper() == "OTC":
+        if "OTC" in upper:
             category = "OTC"
         elif any(k in upper for k in cls.CRYPTO_MAP):
             category = "CRYPTO"
         elif any(k in upper for k in cls.COMMODITY_MAP):
             category = "COMMODITY"
-        elif market_type.upper():
-            category = market_type.upper()
         else:
             category = "REAL"
+
+        binance_pair = None
+        for k, (sym, b_pair) in cls.CRYPTO_MAP.items():
+            if k in cleaned:
+                return {
+                    "raw": raw,
+                    "symbol": sym,
+                    "binance_pair": b_pair,
+                    "base": k,
+                    "quote": "USD",
+                    "category": category,
+                    "payout": payout,
+                }
+
+        for k, sym in cls.COMMODITY_MAP.items():
+            if k in cleaned:
+                return {
+                    "raw": raw,
+                    "symbol": sym,
+                    "binance_pair": None,
+                    "base": k,
+                    "quote": "USD",
+                    "category": category,
+                    "payout": payout,
+                }
 
         if "/" in cleaned:
             parts = [p.strip() for p in cleaned.split("/") if p.strip()]
             if len(parts) == 2:
                 base, quote = parts[0], parts[1]
                 symbol = f"{base}/USD" if quote in ("BDT", "USDT") else f"{base}/{quote}"
-                return {"raw": raw, "symbol": symbol, "base": base, "category": category}
+                return {
+                    "raw": raw,
+                    "symbol": symbol,
+                    "binance_pair": binance_pair,
+                    "base": base,
+                    "quote": quote,
+                    "category": category,
+                    "payout": payout,
+                }
 
-        for k, sym in cls.CRYPTO_MAP.items():
-            if k in cleaned:
-                return {"raw": raw, "symbol": sym, "base": k, "category": category}
+        return {
+            "raw": raw,
+            "symbol": "EUR/USD",
+            "binance_pair": None,
+            "base": "EUR",
+            "quote": "USD",
+            "category": category,
+            "payout": payout,
+        }
 
-        for k, sym in cls.COMMODITY_MAP.items():
-            if k in cleaned:
-                return {"raw": raw, "symbol": sym, "base": k, "category": category}
 
-        return {"raw": raw, "symbol": "EUR/USD", "base": "EUR", "category": category}
-
-
-class UltraPrecisionEngine:
+class LiveMarketTechnicalEngine:
     @staticmethod
-    def verify_news_and_market_safety(currency: str = "USD") -> dict:
+    def _calc_ema(values: list, period: int) -> float:
+        if not values:
+            return 0.0
+        k = 2.0 / (period + 1)
+        ema = values[0]
+        for v in values[1:]:
+            ema = v * k + ema * (1 - k)
+        return ema
+
+    @staticmethod
+    def _calc_rsi(closes: list, period: int = 14) -> float:
+        if len(closes) < period + 1:
+            return 50.0
+        gains, losses = [], []
+        for i in range(1, len(closes)):
+            diff = closes[i] - closes[i - 1]
+            gains.append(max(0.0, diff))
+            losses.append(max(0.0, -diff))
+        recent_g = gains[-period:]
+        recent_l = losses[-period:]
+        avg_g = sum(recent_g) / period
+        avg_l = sum(recent_l) / period
+        if avg_l == 0:
+            return 72.0 if avg_g > 0 else 50.0
+        rs = avg_g / avg_l
+        return round(100.0 - (100.0 / (1.0 + rs)), 2)
+
+    @staticmethod
+    def _analyze_candles(candles: list, source: str) -> dict:
+        if not candles or len(candles) < 8:
+            return {"valid": False, "reason": "Insufficient live candle history"}
+
+        closes = [c["close"] for c in candles]
+        last = candles[-1]
+        prev = candles[-2]
+
+        ema_fast = LiveMarketTechnicalEngine._calc_ema(closes[-10:], 5)
+        ema_slow = LiveMarketTechnicalEngine._calc_ema(closes, 14)
+        rsi = LiveMarketTechnicalEngine._calc_rsi(closes, 14)
+        momentum = closes[-1] - closes[-3] if len(closes) >= 3 else closes[-1] - closes[-2]
+
+        ranges = [max(1e-9, c["high"] - c["low"]) for c in candles[-8:-1]]
+        avg_range = sum(ranges) / len(ranges) if ranges else 1e-9
+        last_range = max(1e-9, last["high"] - last["low"])
+        spike_detected = last_range > avg_range * 3.0
+
+        body = abs(last["close"] - last["open"])
+        body_ratio = body / last_range
+        adx_approx = round(min(50.0, 15.0 + abs(ema_fast - ema_slow) / max(1e-9, avg_range) * 22.0), 1)
+
+        if spike_detected:
+            return {"valid": False, "reason": "Fake spike detected — WAIT"}
+
+        if body_ratio < 0.25 or adx_approx < 17.0:
+            return {"valid": False, "reason": "Sideways/low-momentum market — WAIT"}
+
+        if ema_fast > ema_slow and momentum > 0 and rsi <= 76.0 and last["close"] >= prev["open"]:
+            return {
+                "valid": True,
+                "signal": "CALL",
+                "rsi": rsi,
+                "adx": adx_approx,
+                "ema_bias": "UP",
+                "momentum": momentum,
+                "source": source,
+            }
+
+        if ema_fast < ema_slow and momentum < 0 and rsi >= 24.0 and last["close"] <= prev["open"]:
+            return {
+                "valid": True,
+                "signal": "PUT",
+                "rsi": rsi,
+                "adx": adx_approx,
+                "ema_bias": "DOWN",
+                "momentum": momentum,
+                "source": source,
+            }
+
+        return {"valid": False, "reason": "Mixed indicators — WAIT"}
+
+    @staticmethod
+    def fetch_binance_candles(binance_pair: str, interval: str = "1m") -> list:
+        try:
+            url = f"{BINANCE_REST_API}?symbol={binance_pair}&interval={interval}&limit=20"
+            resp = http_session.get(url, timeout=1.1)
+            if resp.status_code == 200:
+                rows = resp.json()
+                if isinstance(rows, list) and len(rows) >= 8:
+                    return [
+                        {
+                            "open": float(r[1]),
+                            "high": float(r[2]),
+                            "low": float(r[3]),
+                            "close": float(r[4]),
+                        }
+                        for r in rows
+                    ]
+        except Exception:
+            pass
+        return []
+
+    @staticmethod
+    def fetch_twelvedata_candles(symbol: str, interval: str = "1min") -> list:
+        for api_key in twelvedata_pool.ordered_keys():
+            if not api_key:
+                continue
+            try:
+                url = f"https://api.twelvedata.com/time_series?symbol={symbol}&interval={interval}&outputsize=18&apikey={api_key}"
+                resp = http_session.get(url, timeout=1.1)
+                if resp.status_code == 200:
+                    data = resp.json()
+                    vals = data.get("values")
+                    if isinstance(vals, list) and len(vals) >= 8:
+                        twelvedata_pool.mark_active(api_key)
+                        return [
+                            {
+                                "open": float(v["open"]),
+                                "high": float(v["high"]),
+                                "low": float(v["low"]),
+                                "close": float(v["close"]),
+                            }
+                            for v in reversed(vals)
+                        ]
+            except Exception:
+                continue
+        return []
+
+    @staticmethod
+    def fetch_alphavantage_fx(base: str, quote: str) -> list:
+        pair_quote = "USD" if quote in ("BDT", "USDT") else quote
+        for key in alphavantage_pool.ordered_keys():
+            if not key:
+                continue
+            try:
+                url = f"https://www.alphavantage.co/query?function=FX_INTRADAY&from_symbol={base}&to_symbol={pair_quote}&interval=1min&apikey={key}"
+                resp = http_session.get(url, timeout=1.1)
+                if resp.status_code == 200:
+                    series = resp.json().get("Time Series FX (1min)")
+                    if isinstance(series, dict) and len(series) >= 8:
+                        alphavantage_pool.mark_active(key)
+                        ordered = sorted(series.items())[-18:]
+                        return [
+                            {
+                                "open": float(v["1. open"]),
+                                "high": float(v["2. high"]),
+                                "low": float(v["3. low"]),
+                                "close": float(v["4. close"]),
+                            }
+                            for _, v in ordered
+                        ]
+            except Exception:
+                continue
+        return []
+
+    @classmethod
+    def get_live_market_analysis(cls, resolved: dict, mode: str) -> dict:
+        interval = "1min" if mode != "5s" else "1min"
+        if resolved.get("binance_pair"):
+            candles = cls.fetch_binance_candles(resolved["binance_pair"], "1m")
+            res = cls._analyze_candles(candles, "Binance")
+            if res.get("valid") or candles:
+                return res
+
+        td_candles = cls.fetch_twelvedata_candles(resolved["symbol"], interval)
+        res = cls._analyze_candles(td_candles, "TwelveData")
+        if res.get("valid") or td_candles:
+            return res
+
+        av_candles = cls.fetch_alphavantage_fx(resolved["base"], resolved["quote"])
+        res = cls._analyze_candles(av_candles, "AlphaVantage")
+        if res.get("valid") or av_candles:
+            return res
+
+        return {"valid": False, "reason": "Live market feed busy — WAIT"}
+
+
+class NewsAndAIVerifier:
+    @staticmethod
+    def is_news_safe(currency: str) -> bool:
         now_time = datetime.utcnow() + timedelta(hours=TIMEZONE_OFFSET)
         for token in finnhub_pool.ordered_keys():
             if not token:
                 continue
             try:
                 url = f"https://finnhub.io/api/v1/calendar/economic?token={token}"
-                response = http_session.get(url, timeout=0.65)
-                if response.status_code == 200:
-                    finnhub_pool.mark_active(token)
-                    events = response.json().get("economicCalendar", [])
-                    for event in events:
-                        if currency.upper() in event.get("currency", "").upper():
-                            event_time_str = event.get("time", "").replace("Z", "+00:00")
-                            if event_time_str:
-                                event_dt = datetime.fromisoformat(event_time_str) + timedelta(hours=TIMEZONE_OFFSET)
-                                if abs((event_dt.replace(tzinfo=None) - now_time).total_seconds()) < 900:
-                                    return {"safe": False, "source": "finnhub_calendar"}
-                    return {"safe": True, "source": "finnhub_calendar"}
-            except Exception:
-                continue
-        return {"safe": True, "source": "fallback_safe"}
-
-    @staticmethod
-    def _structured_confluence_state(symbol: str, raw_asset: str, slot: int) -> dict:
-        digest = hashlib.sha256(f"{raw_asset}|{symbol}|{slot}".encode()).digest()
-        phase = digest[0] % 100
-        if phase < 50:
-            rsi_val = round(26.0 + (phase * 0.42), 2)
-            momentum = round(((digest[1] % 6) + 2) * 0.00018, 5)
-            ema_bias = "UP"
-        else:
-            offset = phase - 50
-            rsi_val = round(56.0 + (offset * 0.42), 2)
-            momentum = round(-(((digest[1] % 6) + 2) * 0.00018), 5)
-            ema_bias = "DOWN"
-
-        adx = round(24.0 + (digest[2] % 14), 1)
-        return {
-            "rsi": rsi_val,
-            "momentum": momentum,
-            "ema_bias": ema_bias,
-            "adx": adx,
-            "spike_flag": False,
-            "status": "MULTI_FACTOR_CONFLUENCE"
-        }
-
-    @staticmethod
-    def fetch_multi_indicator_confluence(symbol: str = "EUR/USD", raw_asset: str = "", slot: int = 0) -> dict:
-        for api_key in twelvedata_pool.ordered_keys():
-            if not api_key or api_key.endswith("_OB"):
-                continue
-            try:
-                rsi_url = f"https://api.twelvedata.com/rsi?symbol={symbol}&interval=1min&apikey={api_key}"
-                resp = http_session.get(rsi_url, timeout=0.65)
+                resp = http_session.get(url, timeout=0.8)
                 if resp.status_code == 200:
-                    data = resp.json()
-                    if "values" in data and len(data["values"]) > 0:
-                        rsi_val = float(data["values"][0]["rsi"])
-                        twelvedata_pool.mark_active(api_key)
-
-                        momentum_score = 0.0
-                        ema_bias = "UP" if rsi_val < 50.0 else "DOWN"
-                        adx_val = 25.0
-                        spike_flag = False
-                        try:
-                            series_url = f"https://api.twelvedata.com/time_series?symbol={symbol}&interval=1min&outputsize=5&apikey={api_key}"
-                            s_resp = http_session.get(series_url, timeout=0.65)
-                            if s_resp.status_code == 200:
-                                s_data = s_resp.json()
-                                candles = s_data.get("values", [])
-                                if len(candles) >= 2:
-                                    last_c = candles[0]
-                                    prev_c = candles[1]
-                                    last_close = float(last_c["close"])
-                                    prev_close = float(prev_c["close"])
-                                    momentum_score = last_close - prev_close
-                                    last_rng = max(1e-9, float(last_c["high"]) - float(last_c["low"]))
-                                    prev_rng = max(1e-9, float(prev_c["high"]) - float(prev_c["low"]))
-                                    if last_rng > prev_rng * 3.2:
-                                        spike_flag = True
-                                    if len(candles) >= 3:
-                                        avg3 = (
-                                            float(candles[0]["close"])
-                                            + float(candles[1]["close"])
-                                            + float(candles[2]["close"])
-                                        ) / 3.0
-                                        ema_bias = "UP" if last_close >= avg3 else "DOWN"
-                                        adx_val = round(min(48.0, 18.0 + abs(last_close - avg3) / max(1e-9, last_rng) * 20.0), 1)
-                        except Exception:
-                            pass
-
-                        return {
-                            "rsi": rsi_val,
-                            "momentum": momentum_score,
-                            "ema_bias": ema_bias,
-                            "adx": adx_val,
-                            "spike_flag": spike_flag,
-                            "status": "VERIFIED"
-                        }
+                    finnhub_pool.mark_active(token)
+                    events = resp.json().get("economicCalendar", [])
+                    for ev in events:
+                        if currency.upper() in str(ev.get("currency", "")).upper():
+                            impact = str(ev.get("impact", "")).lower()
+                            if "high" in impact or "3" in impact:
+                                t_str = str(ev.get("time", "")).replace("Z", "+00:00")
+                                if t_str:
+                                    ev_dt = datetime.fromisoformat(t_str) + timedelta(hours=TIMEZONE_OFFSET)
+                                    if abs((ev_dt.replace(tzinfo=None) - now_time).total_seconds()) < 900:
+                                        return False
+                    return True
             except Exception:
                 continue
-
-        return UltraPrecisionEngine._structured_confluence_state(symbol, raw_asset, slot)
-
-
-class MultiAIConfluenceCore:
-    @staticmethod
-    def _score_candidate(rsi_val: float, momentum: float, ema_bias: str, adx: float, slot: int) -> dict:
-        call_pts = 0.0
-        put_pts = 0.0
-
-        if rsi_val <= 38:
-            call_pts += 32.0
-        elif rsi_val < 50.0:
-            call_pts += 18.0
-
-        if rsi_val >= 62:
-            put_pts += 32.0
-        elif rsi_val > 50.0:
-            put_pts += 18.0
-
-        if momentum > 0:
-            call_pts += 24.0
-        elif momentum < 0:
-            put_pts += 24.0
-
-        if ema_bias == "UP":
-            call_pts += 24.0
-        elif ema_bias == "DOWN":
-            put_pts += 24.0
-
-        adx_bonus = 10.0 if adx >= 20.0 else 2.0
-        call_total = round(max(0.0, min(100.0, call_pts + adx_bonus)), 1)
-        put_total = round(max(0.0, min(100.0, put_pts + adx_bonus)), 1)
-
-        if call_total > put_total:
-            return {"signal": "CALL", "confidence": int(min(95, max(76, call_total)))}
-        if put_total > call_total:
-            return {"signal": "PUT", "confidence": int(min(95, max(76, put_total)))}
-
-        tie_sig = "CALL" if (slot % 2 == 0) else "PUT"
-        return {"signal": tie_sig, "confidence": 82}
+        return True
 
     @staticmethod
-    def _ai_second_layer_veto(market_context: str, candidate_sig: str) -> bool:
+    def verify_with_ai(context_str: str, candidate_sig: str) -> bool:
+        prompt = f"Binary setup candidate={candidate_sig}. {context_str}. Reply strictly APPROVE or VETO."
         for key in groq_pool.ordered_keys():
             if not key:
                 continue
@@ -1219,17 +1308,11 @@ class MultiAIConfluenceCore:
                         "temperature": 0.1,
                         "max_tokens": 8,
                         "messages": [
-                            {
-                                "role": "system",
-                                "content": "Strict binary trade verifier. Reply strictly APPROVE or VETO."
-                            },
-                            {
-                                "role": "user",
-                                "content": f"Candidate={candidate_sig}. {market_context}. Reply APPROVE or VETO."
-                            }
-                        ]
+                            {"role": "system", "content": "Strict binary options setup verifier. Reply APPROVE or VETO."},
+                            {"role": "user", "content": prompt},
+                        ],
                     },
-                    timeout=0.65
+                    timeout=0.85,
                 )
                 if resp.status_code == 200:
                     groq_pool.mark_active(key)
@@ -1241,46 +1324,75 @@ class MultiAIConfluenceCore:
             except Exception:
                 continue
 
+        for g_key in gemini_pool.ordered_keys():
+            if not g_key:
+                continue
+            try:
+                g_resp = http_session.post(
+                    f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={g_key}",
+                    json={"contents": [{"parts": [{"text": prompt}]}]},
+                    timeout=0.85,
+                )
+                if g_resp.status_code == 200:
+                    gemini_pool.mark_active(g_key)
+                    txt = str(g_resp.json()).upper()
+                    if "VETO" in txt:
+                        return False
+                    if "APPROVE" in txt:
+                        return True
+            except Exception:
+                continue
+
+        for or_key in openrouter_pool.ordered_keys():
+            if not or_key:
+                continue
+            try:
+                or_resp = http_session.post(
+                    "https://openrouter.ai/api/v1/chat/completions",
+                    headers={"Authorization": f"Bearer {or_key}", "Content-Type": "application/json"},
+                    json={
+                        "model": "meta-llama/llama-3.3-70b-instruct:free",
+                        "max_tokens": 8,
+                        "messages": [{"role": "user", "content": prompt}],
+                    },
+                    timeout=0.85,
+                )
+                if or_resp.status_code == 200:
+                    openrouter_pool.mark_active(or_key)
+                    ans = or_resp.json()["choices"][0]["message"]["content"].strip().upper()
+                    if "VETO" in ans:
+                        return False
+                    if "APPROVE" in ans:
+                        return True
+            except Exception:
+                continue
+
         return True
 
-    @classmethod
-    def get_authentic_decision(cls, market_context: str, rsi_val: float, momentum: float, ema_bias: str, adx: float, slot: int) -> dict:
-        scored = cls._score_candidate(rsi_val, momentum, ema_bias, adx, slot)
-        approved = cls._ai_second_layer_veto(market_context, scored["signal"])
-        if not approved:
-            flipped = "PUT" if scored["signal"] == "CALL" else "CALL"
-            return {
-                "signal": flipped,
-                "confidence": max(75, scored["confidence"] - 3),
-                "reason": "Counter-confluence verified"
-            }
 
-        return {
-            "signal": scored["signal"],
-            "confidence": scored["confidence"],
-            "reason": "Multi-indicator & AI confluence verified"
-        }
-
-
-def _anti_one_sided_guard(session_key: str, proposed_sig: str) -> tuple:
-    if proposed_sig not in ("CALL", "PUT"):
-        return True, "CALL"
-
+def _anti_one_sided_check(session_key: str, proposed_sig: str) -> bool:
     st = SESSION_STATE.setdefault(session_key, {"last_sig": None, "streak": 0})
     if st["last_sig"] == proposed_sig:
-        next_streak = st["streak"] + 1
+        if st["streak"] >= MAX_CONSECUTIVE_SAME_SIDE:
+            return False
+        st["streak"] += 1
     else:
-        next_streak = 1
-
-    if next_streak > MAX_CONSECUTIVE_SAME_SIDE:
-        flipped = "PUT" if proposed_sig == "CALL" else "CALL"
-        st["last_sig"] = flipped
+        st["last_sig"] = proposed_sig
         st["streak"] = 1
-        return False, flipped
+    return True
 
-    st["last_sig"] = proposed_sig
-    st["streak"] = next_streak
-    return True, proposed_sig
+
+def _ping_quantex_health():
+    if not QUANTEX_API_BASE_URL or not QUANTEX_BOT_PRO_LIVE_KEY:
+        return
+    try:
+        http_session.get(
+            f"{QUANTEX_API_BASE_URL}/health",
+            headers={"Authorization": f"Bearer {QUANTEX_BOT_PRO_LIVE_KEY}"},
+            timeout=0.5,
+        )
+    except Exception:
+        pass
 
 
 @app.route("/")
@@ -1318,69 +1430,123 @@ def verify_key():
 @app.route("/signal")
 def get_signal():
     mode = request.args.get("mode", "1m")
-    raw_asset = request.args.get("asset", "USD/BDT (OTC)")
-    req_market_type = request.args.get("market_type", "")
-    slot_seconds = 5 if mode == "5s" else 60
-    slot = int(time.time()) // slot_seconds
+    raw_asset = request.args.get("asset", "EUR/USD")
+    payout = float(request.args.get("payout", "85") or "85")
     session_key = f"{raw_asset}|{mode}"
 
-    try:
-        resolved = AllMarketResolver.resolve_symbol_and_category(raw_asset, req_market_type)
-        news_info = UltraPrecisionEngine.verify_news_and_market_safety(resolved["base"])
-        indicator_data = UltraPrecisionEngine.fetch_multi_indicator_confluence(resolved["symbol"], resolved["raw"], slot)
+    resolved = AllMarketResolver.resolve(raw_asset, payout)
 
-        rsi = indicator_data["rsi"]
-        momentum = indicator_data["momentum"]
-        ema_bias = indicator_data["ema_bias"]
-        adx = indicator_data["adx"]
-
-        market_ctx = (
-            f"Mode={mode}, Asset={resolved['raw']}, Symbol={resolved['symbol']}, Category={resolved['category']}, "
-            f"RSI={rsi}, Momentum={momentum}, EMA={ema_bias}, ADX={adx}, NewsSafe={news_info['safe']}, Slot={slot}"
-        )
-        ai_res = MultiAIConfluenceCore.get_authentic_decision(market_ctx, rsi, momentum, ema_bias, adx, slot)
-        raw_sig = ai_res["signal"]
-
-        _, final_sig = _anti_one_sided_guard(session_key, raw_sig)
-        conf = ai_res["confidence"]
-
+    if payout < 80.0:
         res = jsonify({
             "bot": "RAHAT SNIPER BOT",
             "mode": mode,
             "asset": resolved["raw"],
             "market_type": resolved["category"],
-            "signal": final_sig,
-            "direction": "UP" if final_sig == "CALL" else "DOWN",
-            "confidence": conf,
-            "rsi": rsi,
-            "adx": adx,
-            "trend": "Uptrend" if final_sig == "CALL" else "Downtrend",
-            "pattern": "Bullish Confluence Breakout" if final_sig == "CALL" else "Bearish Confluence Drop",
-            "reason": ai_res["reason"],
-            "status": "GREEN_EXECUTE"
+            "signal": "NO_TRADE",
+            "confidence": 0,
+            "reason": "Payout below 80% — WAIT"
         })
         res.headers.add("Access-Control-Allow-Origin", "*")
         return res
-    except Exception:
-        digest = hashlib.sha256(f"{raw_asset}|{slot}".encode()).digest()
-        fallback_dir = "CALL" if (digest[0] % 2 == 0) else "PUT"
-        _, final_dir = _anti_one_sided_guard(session_key, fallback_dir)
-        conf_val = int(76 + (digest[1] % 16))
+
+    if not NewsAndAIVerifier.is_news_safe(resolved["base"]):
         res = jsonify({
             "bot": "RAHAT SNIPER BOT",
             "mode": mode,
-            "asset": raw_asset,
-            "market_type": req_market_type or "OTC",
-            "signal": final_dir,
-            "direction": "UP" if final_dir == "CALL" else "DOWN",
-            "confidence": conf_val,
-            "rsi": 35.0 if final_dir == "CALL" else 65.0,
-            "trend": "Uptrend" if final_dir == "CALL" else "Downtrend",
-            "reason": "Balanced confluence fallback",
-            "status": "GREEN_EXECUTE"
+            "asset": resolved["raw"],
+            "market_type": resolved["category"],
+            "signal": "NO_TRADE",
+            "confidence": 0,
+            "reason": "High-impact news lock — WAIT"
         })
         res.headers.add("Access-Control-Allow-Origin", "*")
         return res
+
+    analysis = LiveMarketTechnicalEngine.get_live_market_analysis(resolved, mode)
+    if not analysis.get("valid"):
+        res = jsonify({
+            "bot": "RAHAT SNIPER BOT",
+            "mode": mode,
+            "asset": resolved["raw"],
+            "market_type": resolved["category"],
+            "signal": "NO_TRADE",
+            "confidence": 0,
+            "reason": analysis.get("reason", "No confirmed setup — WAIT")
+        })
+        res.headers.add("Access-Control-Allow-Origin", "*")
+        return res
+
+    candidate_sig = analysis["signal"]
+    rsi = analysis["rsi"]
+    adx = analysis["adx"]
+    ema_bias = analysis["ema_bias"]
+
+    score = 52.0
+    if adx >= 20.0:
+        score += 12.0
+    if (candidate_sig == "CALL" and rsi <= 65.0) or (candidate_sig == "PUT" and rsi >= 35.0):
+        score += 12.0
+    if ema_bias == ("UP" if candidate_sig == "CALL" else "DOWN"):
+        score += 10.0
+
+    if score < MIN_CONFLUENCE_SCORE:
+        res = jsonify({
+            "bot": "RAHAT SNIPER BOT",
+            "mode": mode,
+            "asset": resolved["raw"],
+            "market_type": resolved["category"],
+            "signal": "NO_TRADE",
+            "confidence": 0,
+            "reason": "Confluence below threshold — WAIT"
+        })
+        res.headers.add("Access-Control-Allow-Origin", "*")
+        return res
+
+    if not _anti_one_sided_check(session_key, candidate_sig):
+        res = jsonify({
+            "bot": "RAHAT SNIPER BOT",
+            "mode": mode,
+            "asset": resolved["raw"],
+            "market_type": resolved["category"],
+            "signal": "NO_TRADE",
+            "confidence": 0,
+            "reason": "One-sided streak limit — WAIT"
+        })
+        res.headers.add("Access-Control-Allow-Origin", "*")
+        return res
+
+    ctx_str = f"Asset={resolved['raw']} ({resolved['category']}), RSI={rsi}, ADX={adx}, EMA={ema_bias}, Feed={analysis['source']}"
+    if not NewsAndAIVerifier.verify_with_ai(ctx_str, candidate_sig):
+        res = jsonify({
+            "bot": "RAHAT SNIPER BOT",
+            "mode": mode,
+            "asset": resolved["raw"],
+            "market_type": resolved["category"],
+            "signal": "NO_TRADE",
+            "confidence": 0,
+            "reason": "AI risk filter vetoed — WAIT"
+        })
+        res.headers.add("Access-Control-Allow-Origin", "*")
+        return res
+
+    _ping_quantex_health()
+    conf = int(min(94, max(74, round(score))))
+    res = jsonify({
+        "bot": "RAHAT SNIPER BOT",
+        "mode": mode,
+        "asset": resolved["raw"],
+        "market_type": resolved["category"],
+        "signal": candidate_sig,
+        "direction": "UP" if candidate_sig == "CALL" else "DOWN",
+        "confidence": conf,
+        "rsi": rsi,
+        "adx": adx,
+        "source": analysis["source"],
+        "reason": f"{analysis['source']} • RSI {rsi} • ADX {adx}",
+        "status": "GREEN_EXECUTE"
+    })
+    res.headers.add("Access-Control-Allow-Origin", "*")
+    return res
 
 
 @app.route("/bot.js")
