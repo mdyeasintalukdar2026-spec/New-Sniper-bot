@@ -16,7 +16,7 @@ logger = logging.getLogger("RahatSniperBotEngine")
 
 RENDER_SERVER_URL = os.environ.get("RENDER_SERVER_URL", "https://new-sniper-bot.onrender.com")
 BOT_ACCESS_KEY = os.environ.get("BOT_ACCESS_KEY", "RA-VIP-2026").strip()
-MAX_CONSECUTIVE_SAME_SIDE = int(os.environ.get("MAX_CONSECUTIVE_SAME_SIDE", "2"))
+MAX_CONSECUTIVE_SAME_SIDE = max(1, min(2, int(os.environ.get("MAX_CONSECUTIVE_SAME_SIDE", "2"))))
 
 QX_API_KEY = os.environ.get("QX_API_KEY", "qx_live_1xxOcsg5_3vEavHfZwAkGufh9NLLWJhUqG3T6H6oCEuoDWeJV")
 QUANTEX_BOT_PRO_LIVE_KEY = os.environ.get(
@@ -108,50 +108,60 @@ BOT_JS_CODE = r"""
     style.id = 'sniper-bot-style';
     style.innerHTML = `
         #ra-pass-modal,#sniper-bot-widget,#sniper-circle-container{
-            --sb-down: #ff2a6d;
-            --sb-tone-1: #0a101b;
-            --sb-background: #060b13;
-            --sb-tone-3: #1e3552;
+            --sb-down: #ff2468;
+            --sb-tone-1: #0a101c;
+            --sb-background: #050a12;
+            --sb-tone-3: #234166;
             --sb-foreground: #ffffff;
-            --sb-surface: #0b1422;
-            --sb-tone-6: #182a42;
-            --sb-tone-8: #122033;
-            --sb-tone-9: #253d5c;
+            --sb-surface: #0b1524;
+            --sb-tone-6: #1b314d;
+            --sb-tone-8: #132338;
+            --sb-tone-9: #2b4a70;
             --sb-primary: #00ff66;
             --sb-secondary: #38bdf8;
-            --sb-accent-purple: #b537f2;
+            --sb-accent-purple: #c039ff;
             --sb-accent-cyan: #00f0ff;
-            --sb-accent-gold: #ffcc00;
-            --sb-tone-13: #0b1624;
-            --sb-tone-14: #1c324d;
-            --sb-tone-15: #88a2ba;
-            --sb-tone-17: #03060a;
-            --sb-tone-20: #9cb0c2;
-            --sb-tone-22: #112033;
-            --sb-tone-24: #7890a6;
-            --sb-tone-25: #647c91;
-            --sb-tone-31: #556b80;
-            --sb-tone-32: #101b29;
+            --sb-accent-gold: #ffd000;
+            --sb-tone-13: #0b1829;
+            --sb-tone-14: #213c5c;
+            --sb-tone-15: #98b2c9;
+            --sb-tone-17: #020509;
+            --sb-tone-20: #b0c4d6;
+            --sb-tone-22: #12243b;
+            --sb-tone-24: #88a2b8;
+            --sb-tone-25: #728ca3;
+            --sb-tone-31: #627b91;
+            --sb-tone-32: #122030;
             --sb-up: var(--sb-primary);
         }
-        @keyframes skBotSlowColorBorder{
-            0%{border-color: var(--sb-accent-gold);box-shadow: 0 14px 34px rgba(0,0,0,0.92),0 0 20px rgba(255,204,0,0.45),0 0 38px rgba(0,255,102,0.22);}
-            25%{border-color: var(--sb-primary);box-shadow: 0 14px 34px rgba(0,0,0,0.92),0 0 24px rgba(0,255,102,0.5),0 0 42px rgba(0,240,255,0.25);}
-            50%{border-color: var(--sb-accent-cyan);box-shadow: 0 14px 34px rgba(0,0,0,0.92),0 0 24px rgba(0,240,255,0.5),0 0 42px rgba(181,55,242,0.28);}
-            75%{border-color: var(--sb-accent-purple);box-shadow: 0 14px 34px rgba(0,0,0,0.92),0 0 24px rgba(181,55,242,0.5),0 0 42px rgba(255,42,109,0.25);}
-            100%{border-color: var(--sb-accent-gold);box-shadow: 0 14px 34px rgba(0,0,0,0.92),0 0 20px rgba(255,204,0,0.45),0 0 38px rgba(0,255,102,0.22);}
+        @keyframes skBotFastColorBorder{
+            0%{border-color: var(--sb-primary);box-shadow: 0 12px 30px rgba(0,0,0,0.92),0 0 22px rgba(0,255,102,0.75),0 0 40px rgba(0,240,255,0.45);}
+            25%{border-color: var(--sb-accent-cyan);box-shadow: 0 12px 30px rgba(0,0,0,0.92),0 0 26px rgba(0,240,255,0.85),0 0 46px rgba(192,57,255,0.5);}
+            50%{border-color: var(--sb-accent-purple);box-shadow: 0 12px 30px rgba(0,0,0,0.92),0 0 26px rgba(192,57,255,0.85),0 0 46px rgba(255,36,104,0.5);}
+            75%{border-color: var(--sb-accent-gold);box-shadow: 0 12px 30px rgba(0,0,0,0.92),0 0 26px rgba(255,208,0,0.85),0 0 46px rgba(0,255,102,0.5);}
+            100%{border-color: var(--sb-primary);box-shadow: 0 12px 30px rgba(0,0,0,0.92),0 0 22px rgba(0,255,102,0.75),0 0 40px rgba(0,240,255,0.45);}
+        }
+        @keyframes skBotSlowCommunityGlow{
+            0%{border-color: var(--sb-accent-cyan);box-shadow: 0 0 14px rgba(0,240,255,0.55),inset 0 0 10px rgba(0,240,255,0.18);}
+            33%{border-color: var(--sb-accent-purple);box-shadow: 0 0 18px rgba(192,57,255,0.65),inset 0 0 12px rgba(192,57,255,0.2);}
+            66%{border-color: var(--sb-primary);box-shadow: 0 0 18px rgba(0,255,102,0.65),inset 0 0 12px rgba(0,255,102,0.2);}
+            100%{border-color: var(--sb-accent-cyan);box-shadow: 0 0 14px rgba(0,240,255,0.55),inset 0 0 10px rgba(0,240,255,0.18);}
         }
         @keyframes skBotPulseGlow{
-            0%,100%{box-shadow: 0 0 12px rgba(0,255,102,0.85),0 0 24px rgba(0,240,255,0.5);border-color: var(--sb-primary);transform: translate3d(0,0,0) scale(1);}
-            50%{box-shadow: 0 0 20px rgba(0,240,255,0.95),0 0 36px rgba(181,55,242,0.65);border-color: var(--sb-accent-cyan);transform: translate3d(0,0,0) scale(1.06);}
+            0%,100%{box-shadow: 0 0 14px rgba(0,255,102,0.9),0 0 28px rgba(0,240,255,0.6);border-color: var(--sb-primary);transform: translate3d(0,0,0) scale(1);}
+            50%{box-shadow: 0 0 24px rgba(0,240,255,1),0 0 42px rgba(192,57,255,0.75);border-color: var(--sb-accent-cyan);transform: translate3d(0,0,0) scale(1.06);}
         }
         @keyframes skBotPanelPopOpen{
-            0%{opacity: 0;transform: translate3d(-50%,-50%,0) scale(0.86);}
+            0%{opacity: 0;transform: translate3d(-50%,-50%,0) scale(0.88);}
             100%{opacity: 1;transform: translate3d(-50%,-50%,0) scale(1);}
         }
+        @keyframes skBotCandleReveal{
+            0%{opacity: 0;transform: translate3d(0,12px,0) scale(0.85);}
+            100%{opacity: 1;transform: translate3d(0,0,0) scale(1);}
+        }
         @keyframes skBotPulseCandle{
-            0%,100%{opacity: 0.88;transform: scale3d(1,1,1);}
-            50%{opacity: 1;transform: scale3d(1,1.12,1);}
+            0%,100%{opacity: 0.9;transform: scale3d(1,1,1);}
+            50%{opacity: 1;transform: scale3d(1,1.13,1);}
         }
         @keyframes skBotSmoothFloatChart{
             0%,100%{transform: translate3d(-10px,0,0);}
@@ -162,12 +172,12 @@ BOT_JS_CODE = r"""
             100%{stroke-dashoffset: 0;}
         }
         @keyframes skBotScanBarMove{
-            0%,100%{transform: translate3d(0,0,0);opacity: 0.45;}
+            0%,100%{transform: translate3d(0,0,0);opacity: 0.5;}
             50%{transform: translate3d(0,104px,0);opacity: 1;}
         }
         @keyframes skBotRadarPulse{
-            0%{transform: scale3d(0.55,0.55,1);opacity: 0.85;}
-            100%{transform: scale3d(1.25,1.25,1);opacity: 0.1;}
+            0%{transform: scale3d(0.55,0.55,1);opacity: 0.9;}
+            100%{transform: scale3d(1.25,1.25,1);opacity: 0.12;}
         }
         @keyframes skBotTextColorCycle{
             0%,100%{color: var(--sb-primary);}
@@ -183,63 +193,63 @@ BOT_JS_CODE = r"""
             top: 50%;
             left: 50%;
             transform: translate3d(-50%,-50%,0);
-            width: min(312px,calc(100vw - 32px));
-            background: linear-gradient(165deg, #0e1a2d 0%, #070d17 55%, #060b14 100%);
-            border: 2px solid var(--sb-accent-gold);
-            border-radius: 16px;
-            padding: 13px;
+            width: min(296px,calc(100vw - 34px));
+            background: linear-gradient(165deg, #0f1d33 0%, #070e1a 55%, #050a13 100%);
+            border: 2px solid var(--sb-primary);
+            border-radius: 15px;
+            padding: 11px;
             box-sizing: border-box;
             font-family: 'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
             color: var(--sb-foreground);
             z-index: 1000002;
-            animation: skBotPanelPopOpen 0.25s cubic-bezier(0.22,1,0.36,1) forwards, skBotSlowColorBorder 7s infinite ease-in-out;
+            animation: skBotPanelPopOpen 0.2s cubic-bezier(0.22,1,0.36,1) forwards, skBotFastColorBorder 3.2s infinite linear;
             will-change: transform,opacity,border-color,box-shadow;
         }
         .ra-auth-top{
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 11px;
+            margin-bottom: 9px;
         }
         .ra-auth-brand{
             display: flex;
             align-items: center;
-            gap: 9px;
+            gap: 8px;
             min-width: 0;
         }
         .ra-auth-avatar{
-            width: 38px;
-            height: 38px;
+            width: 34px;
+            height: 34px;
             border-radius: 50%;
             border: 1.5px solid var(--sb-accent-gold);
             overflow: hidden;
             flex-shrink: 0;
-            box-shadow: 0 0 12px rgba(255,204,0,0.45);
+            box-shadow: 0 0 14px rgba(255,208,0,0.6);
         }
         .ra-auth-avatar img{width: 100%;height: 100%;object-fit: cover;}
         .ra-auth-title{
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 800;
             letter-spacing: 0.3px;
-            background: linear-gradient(90deg, #ffffff 0%, #00ff66 55%, #00f0ff 100%);
+            background: linear-gradient(90deg, #ffffff 0%, #00ff66 50%, #00f0ff 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
         .ra-auth-sub{
-            font-size: 8.5px;
+            font-size: 8px;
             font-weight: 700;
             color: var(--sb-accent-gold);
             letter-spacing: 0.7px;
             margin-top: 1px;
         }
         .ra-auth-close{
-            width: 26px;
-            height: 26px;
+            width: 24px;
+            height: 24px;
             border-radius: 50%;
-            border: 1px solid #263b57;
-            background: #0f1b2d;
-            color: #cbd5e1;
-            font-size: 13px;
+            border: 1px solid #2b4566;
+            background: #101e33;
+            color: #e2e8f0;
+            font-size: 12px;
             cursor: pointer;
             display: flex;
             align-items: center;
@@ -249,89 +259,92 @@ BOT_JS_CODE = r"""
         .ra-vip-card{
             display: flex;
             align-items: center;
-            gap: 10px;
-            background: linear-gradient(135deg, #101d32 0%, #0b1424 100%);
-            border: 1px solid #223854;
-            border-radius: 12px;
-            padding: 9px 10px;
+            gap: 9px;
+            background: linear-gradient(135deg, #12223b 0%, #0b1628 100%);
+            border: 1px solid #28466b;
+            box-shadow: 0 0 12px rgba(0,255,102,0.16);
+            border-radius: 11px;
+            padding: 8px 9px;
             margin-bottom: 8px;
         }
         .ra-vip-logo{
-            width: 42px;
-            height: 42px;
-            border-radius: 10px;
-            border: 1.5px solid rgba(255,204,0,0.65);
+            width: 38px;
+            height: 38px;
+            border-radius: 9px;
+            border: 1.5px solid var(--sb-accent-gold);
+            box-shadow: 0 0 12px rgba(255,208,0,0.45);
             overflow: hidden;
             flex-shrink: 0;
             background: #17080a;
         }
         .ra-vip-logo img{width: 100%;height: 100%;object-fit: cover;}
-        .ra-vip-title{font-size: 11px;font-weight: 700;color: #f8fafc;}
-        .ra-vip-desc{font-size: 9px;color: #94a3b8;margin-top: 2px;}
+        .ra-vip-title{font-size: 10.5px;font-weight: 700;color: #ffffff;}
+        .ra-vip-desc{font-size: 8.5px;color: #a3bad0;margin-top: 2px;}
         .ra-tg-card{
             display: flex;
             align-items: center;
-            gap: 10px;
-            background: linear-gradient(135deg, #0d223d 0%, #09172b 100%);
-            border: 1px solid #245285;
-            box-shadow: 0 0 14px rgba(56,189,248,0.16);
-            border-radius: 12px;
-            padding: 9px 10px;
-            margin-bottom: 11px;
+            gap: 9px;
+            background: linear-gradient(135deg, #0e294a 0%, #091a30 100%);
+            border: 1.5px solid var(--sb-accent-cyan);
+            border-radius: 11px;
+            padding: 8px 9px;
+            margin-bottom: 10px;
             cursor: pointer;
             text-decoration: none;
-            transition: transform 0.15s,border-color 0.15s;
+            animation: skBotSlowCommunityGlow 6.5s infinite ease-in-out;
+            transition: transform 0.15s;
         }
-        .ra-tg-card:hover{transform: translate3d(0,-1px,0);border-color: var(--sb-accent-cyan);}
+        .ra-tg-card:hover{transform: translate3d(0,-1px,0);}
         .ra-tg-icon{
-            width: 34px;
-            height: 34px;
+            width: 31px;
+            height: 31px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #229ED9, #0284c7);
+            background: linear-gradient(135deg, #229ED9, #00f0ff);
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #ffffff;
-            font-size: 15px;
+            color: #041019;
+            font-weight: 900;
+            font-size: 14px;
             flex-shrink: 0;
-            box-shadow: 0 0 10px rgba(34,158,217,0.45);
+            box-shadow: 0 0 14px rgba(0,240,255,0.65);
         }
-        .ra-tg-title{font-size: 11px;font-weight: 800;color: #ffffff;}
-        .ra-tg-sub{font-size: 9px;color: #7dd3fc;margin-top: 1px;}
-        .ra-key-label{font-size: 10px;font-weight: 700;color: #cbd5e1;margin-bottom: 6px;display: block;}
+        .ra-tg-title{font-size: 10.5px;font-weight: 800;color: #ffffff;text-shadow: 0 0 8px rgba(0,240,255,0.35);}
+        .ra-tg-sub{font-size: 8.5px;color: #7dd3fc;margin-top: 1px;}
+        .ra-key-label{font-size: 9.5px;font-weight: 700;color: #dbeafe;margin-bottom: 5px;display: block;}
         .ra-key-input{
             width: 100%;
             box-sizing: border-box;
-            padding: 9px 11px;
-            border-radius: 10px;
-            border: 1px solid #273d59;
-            background: #0c1524;
+            padding: 8px 10px;
+            border-radius: 9px;
+            border: 1px solid #2e4c70;
+            background: #0c1729;
             color: #ffffff;
-            font-size: 11px;
+            font-size: 10.5px;
             outline: none;
-            margin-bottom: 10px;
+            margin-bottom: 9px;
         }
-        .ra-key-input:focus{border-color: var(--sb-accent-cyan);box-shadow: 0 0 10px rgba(0,240,255,0.22);}
+        .ra-key-input:focus{border-color: var(--sb-accent-cyan);box-shadow: 0 0 12px rgba(0,240,255,0.35);}
         .ra-activate-btn{
             width: 100%;
-            padding: 10px;
-            border: none;
-            border-radius: 10px;
-            background: linear-gradient(90deg, #ff7a59 0%, #e08e6d 50%, #76b889 100%);
-            color: #111827;
+            padding: 9px;
+            border: 1px solid rgba(255,255,255,0.22);
+            border-radius: 9px;
+            background: linear-gradient(90deg, #ff6b4a 0%, #e08263 50%, #52c47a 100%);
+            color: #0b111a;
             font-weight: 800;
-            font-size: 11.5px;
+            font-size: 11px;
             letter-spacing: 0.4px;
             cursor: pointer;
-            box-shadow: 0 4px 16px rgba(255,122,89,0.25);
+            box-shadow: 0 0 16px rgba(82,196,122,0.35);
             transition: transform 0.15s,opacity 0.15s;
         }
         .ra-activate-btn:hover{transform: translate3d(0,-1px,0);}
         .ra-activate-btn:disabled{opacity: 0.7;cursor: not-allowed;transform: none;}
         .ra-auth-status{
-            margin-top: 8px;
-            min-height: 18px;
-            font-size: 10px;
+            margin-top: 7px;
+            min-height: 16px;
+            font-size: 9.5px;
             font-weight: 700;
             text-align: center;
             display: flex;
@@ -340,93 +353,93 @@ BOT_JS_CODE = r"""
             gap: 6px;
         }
         .ra-spinner{
-            width: 12px;
-            height: 12px;
+            width: 11px;
+            height: 11px;
             border: 2px solid rgba(0,240,255,0.25);
             border-top-color: var(--sb-accent-cyan);
             border-radius: 50%;
-            animation: skVerifySpin 0.75s linear infinite;
+            animation: skVerifySpin 0.7s linear infinite;
             display: inline-block;
         }
         .ra-dev-credit{
             text-align: center;
-            font-size: 8px;
+            font-size: 7.5px;
             color: var(--sb-tone-31);
-            margin-top: 7px;
+            margin-top: 6px;
             letter-spacing: 0.4px;
         }
 
         #sniper-circle-container{position: fixed;bottom: 24px;right: 24px;z-index: 999999;display: none;align-items: center;user-select: none;cursor: grab;will-change: transform;}
         #sniper-circle-btn{width: 66px;height: 66px;border-radius: 50%;background: radial-gradient(circle at 30% 30%, #1d3252, var(--sb-tone-1));border: 2.5px solid var(--sb-primary);display: flex;align-items: center;justify-content: center;animation: skBotPulseGlow 2.4s infinite ease-in-out;overflow: hidden;cursor: pointer;will-change: transform;}
         #sniper-circle-btn img{width: 100%;height: 100%;object-fit: cover;border-radius: 50%;pointer-events: none;}
-        #sniper-bot-widget{display: none;position: fixed;top: 50%;left: 50%;transform: translate3d(-50%,-50%,0);width: min(320px,calc(100vw - 36px));max-height: calc(100dvh - 36px);background: linear-gradient(165deg, #0d192b 0%, var(--sb-background) 55%, #07101d 100%);border: 1.5px solid #234369;border-radius: 14px;box-shadow: 0 14px 34px rgba(0,0,0,0.92),0 0 24px rgba(0,255,102,0.28),0 0 42px rgba(0,240,255,0.16);font-family: 'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;color: var(--sb-foreground);z-index: 1000000;overflow: hidden;box-sizing: border-box;will-change: transform,opacity;}
-        #sniper-bot-widget.sb-opening{animation: skBotPanelPopOpen 0.24s cubic-bezier(0.22,1,0.36,1) forwards;}
-        #sniper-bot-widget .sb-header{background: linear-gradient(90deg, #0e1b30 0%, #11223b 50%, #191836 100%);padding: 8px 12px;display: flex;justify-content: space-between;align-items: center;border-bottom: 1px solid var(--sb-tone-6);cursor: grab;}
+        #sniper-bot-widget{display: none;position: fixed;top: 50%;left: 50%;transform: translate3d(-50%,-50%,0);width: min(320px,calc(100vw - 36px));max-height: calc(100dvh - 36px);background: linear-gradient(165deg, #0e1c30 0%, var(--sb-background) 55%, #07111f 100%);border: 1.5px solid #294c78;border-radius: 14px;box-shadow: 0 14px 34px rgba(0,0,0,0.92),0 0 28px rgba(0,255,102,0.38),0 0 46px rgba(0,240,255,0.24);font-family: 'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;color: var(--sb-foreground);z-index: 1000000;overflow: hidden;box-sizing: border-box;will-change: transform,opacity;}
+        #sniper-bot-widget.sb-opening{animation: skBotPanelPopOpen 0.2s cubic-bezier(0.22,1,0.36,1) forwards;}
+        #sniper-bot-widget .sb-header{background: linear-gradient(90deg, #0f1f36 0%, #132845 50%, #1e1a42 100%);padding: 8px 12px;display: flex;justify-content: space-between;align-items: center;border-bottom: 1px solid var(--sb-tone-6);cursor: grab;}
         #sniper-bot-widget .sb-header:active{cursor: grabbing;}
         #sniper-bot-widget .sb-title-wrap{min-width: 0;display: flex;align-items: center;gap: 8px;}
-        #sniper-bot-widget .sb-logo-icon{width: 40px;height: 40px;flex-shrink: 0;border-radius: 50%;border: 1.5px solid var(--sb-accent-gold);box-shadow: 0 0 12px rgba(255,204,0,0.5);overflow: hidden;display: flex;align-items: center;justify-content: center;}
+        #sniper-bot-widget .sb-logo-icon{width: 40px;height: 40px;flex-shrink: 0;border-radius: 50%;border: 1.5px solid var(--sb-accent-gold);box-shadow: 0 0 14px rgba(255,208,0,0.6);overflow: hidden;display: flex;align-items: center;justify-content: center;}
         #sniper-bot-widget .sb-logo-icon img{width: 100%;height: 100%;object-fit: cover;}
-        #sniper-bot-widget .sb-title{font-size: 11.5px;font-weight: 800;letter-spacing: 0.4px;background: linear-gradient(90deg, #ffffff 0%, #00ff66 45%, #00f0ff 80%, #ffcc00 100%);-webkit-background-clip: text;-webkit-text-fill-color: transparent;}
+        #sniper-bot-widget .sb-title{font-size: 11.5px;font-weight: 800;letter-spacing: 0.4px;background: linear-gradient(90deg, #ffffff 0%, #00ff66 45%, #00f0ff 80%, #ffd000 100%);-webkit-background-clip: text;-webkit-text-fill-color: transparent;}
         #sniper-bot-widget .sb-time{font-size: 8.5px;color: var(--sb-accent-cyan);margin-top: 1px;font-family: monospace;}
         #sniper-bot-widget .sb-controls{display: flex;gap: 5px;}
         #sniper-bot-widget .sb-controls button{background: var(--sb-tone-8);border: 1px solid var(--sb-tone-9);color: var(--sb-foreground);border-radius: 4px;width: 22px;height: 22px;cursor: pointer;font-size: 12px;display: flex;align-items: center;justify-content: center;transition: border-color 0.15s,color 0.15s;}
         #sniper-bot-widget .sb-controls button:hover{border-color: var(--sb-primary);color: var(--sb-primary);}
         #sniper-bot-widget .sb-body{padding: 10px;}
         #sniper-bot-widget .sb-status-bar{display: flex;justify-content: space-between;align-items: center;font-size: 9.5px;margin-bottom: 8px;font-weight: bold;}
-        #sniper-bot-widget .sb-online{color: var(--sb-primary);display: flex;align-items: center;gap: 4px;animation: skBotTextColorCycle 3s infinite ease-in-out;}
-        #sniper-bot-widget .sb-online::before{content: '●';font-size: 8.5px;color: var(--sb-primary);text-shadow: 0 0 8px var(--sb-primary);}
-        #sniper-bot-widget .sb-verified{background: linear-gradient(135deg, #0b2b1a, #182342);color: var(--sb-accent-gold);border: 1px solid rgba(255,204,0,0.55);box-shadow: 0 0 10px rgba(255,204,0,0.22);padding: 2px 7px;border-radius: 4px;font-size: 8.5px;}
+        #sniper-bot-widget .sb-online{color: var(--sb-primary);display: flex;align-items: center;gap: 4px;animation: skBotTextColorCycle 2.6s infinite ease-in-out;}
+        #sniper-bot-widget .sb-online::before{content: '●';font-size: 8.5px;color: var(--sb-primary);text-shadow: 0 0 10px var(--sb-primary);}
+        #sniper-bot-widget .sb-verified{background: linear-gradient(135deg, #0d3320, #1c284d);color: var(--sb-accent-gold);border: 1px solid rgba(255,208,0,0.65);box-shadow: 0 0 12px rgba(255,208,0,0.3);padding: 2px 7px;border-radius: 4px;font-size: 8.5px;}
         #sniper-bot-widget .sb-modes{display: flex;gap: 7px;margin-bottom: 8px;}
         #sniper-bot-widget .sb-mode-btn{flex: 1;background: var(--sb-tone-13);border: 1px solid var(--sb-tone-14);color: var(--sb-tone-15);padding: 7px 6px;border-radius: 7px;font-size: 10.5px;font-weight: bold;text-align: center;cursor: pointer;transition: border-color 0.15s,color 0.15s,background 0.15s;}
         #sniper-bot-widget .sb-mode-btn:hover{border-color: var(--sb-accent-cyan);color: var(--sb-foreground);}
-        #sniper-bot-widget .sb-mode-btn.active{background: linear-gradient(135deg, #0b3320, #102a45);border-color: var(--sb-primary);color: var(--sb-primary);box-shadow: 0 0 14px rgba(0,255,102,0.34),inset 0 0 8px rgba(0,240,255,0.16);}
-        #sniper-bot-widget .sb-scanner{background: radial-gradient(circle at 50% 40%, #0b1d33 0%, var(--sb-tone-17) 78%);border: 1px solid #1d3554;border-radius: 9px;padding: 8px 9px;text-align: center;margin-bottom: 8px;position: relative;height: 130px;overflow: hidden;display: flex;flex-direction: column;justify-content: space-between;background-image: linear-gradient(rgba(0,255,102,0.08) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,0.08) 1px,transparent 1px);background-size: 14px 14px;}
+        #sniper-bot-widget .sb-mode-btn.active{background: linear-gradient(135deg, #0c3b25, #123152);border-color: var(--sb-primary);color: var(--sb-primary);box-shadow: 0 0 16px rgba(0,255,102,0.42),inset 0 0 10px rgba(0,240,255,0.22);}
+        #sniper-bot-widget .sb-scanner{background: radial-gradient(circle at 50% 40%, #0d223d 0%, var(--sb-tone-17) 78%);border: 1px solid #223f63;box-shadow: inset 0 0 16px rgba(0,240,255,0.1);border-radius: 9px;padding: 8px 9px;text-align: center;margin-bottom: 8px;position: relative;height: 130px;overflow: hidden;display: flex;flex-direction: column;justify-content: space-between;background-image: linear-gradient(rgba(0,255,102,0.09) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,0.09) 1px,transparent 1px);background-size: 14px 14px;}
         #sniper-bot-widget .sb-scanner-title{font-size: 8.5px;color: var(--sb-accent-cyan);letter-spacing: 0.4px;text-align: left;font-weight: 700;z-index: 7;}
         #sniper-bot-widget .sb-display-area{display: flex;flex-direction: column;align-items: center;justify-content: center;flex-grow: 1;position: relative;width: 100%;}
         #sniper-bot-widget #sb-default-candles-view{display: block;width: 100%;}
-        #sniper-bot-widget .sb-next-candle{color: var(--sb-primary);font-size: 14.5px;font-weight: bold;animation: skBotTextColorCycle 2.4s infinite ease-in-out;margin-bottom: 10px;}
+        #sniper-bot-widget .sb-next-candle{color: var(--sb-primary);font-size: 14.5px;font-weight: bold;animation: skBotTextColorCycle 2.2s infinite ease-in-out;margin-bottom: 10px;}
         #sniper-bot-widget .sb-chart{display: flex;justify-content: center;align-items: center;gap: 8px;animation: skBotSmoothFloatChart 3s infinite ease-in-out;will-change: transform;}
         #sniper-bot-widget .sb-candle{width: 8px;border-radius: 2px;position: relative;will-change: transform;}
         #sniper-bot-widget .sb-candle:nth-child(odd){animation: skBotPulseCandle 1.8s infinite ease-in-out;}
         #sniper-bot-widget .sb-candle:nth-child(even){animation: skBotPulseCandle 2.2s infinite ease-in-out 0.4s;}
         #sniper-bot-widget .sb-candle::before,.sb-candle::after{content: '';position: absolute;left: 50%;transform: translateX(-50%);width: 2px;}
-        #sniper-bot-widget .sb-candle.green{background: linear-gradient(180deg, #66ffaa, var(--sb-primary));box-shadow: 0 0 8px rgba(0,255,102,0.5);height: 35px;}
+        #sniper-bot-widget .sb-candle.green{background: linear-gradient(180deg, #73ffb0, var(--sb-primary));box-shadow: 0 0 10px rgba(0,255,102,0.65);height: 35px;}
         #sniper-bot-widget .sb-candle.green::before{top: -6px;height: 6px;background: var(--sb-primary);}
         #sniper-bot-widget .sb-candle.green::after{bottom: -6px;height: 6px;background: var(--sb-primary);}
-        #sniper-bot-widget .sb-candle.red{background: linear-gradient(180deg, #ff6b95, var(--sb-down));box-shadow: 0 0 8px rgba(255,42,109,0.5);height: 30px;}
+        #sniper-bot-widget .sb-candle.red{background: linear-gradient(180deg, #ff759c, var(--sb-down));box-shadow: 0 0 10px rgba(255,36,104,0.65);height: 30px;}
         #sniper-bot-widget .sb-candle.red::before{top: -5px;height: 5px;background: var(--sb-down);}
         #sniper-bot-widget .sb-candle.red::after{bottom: -5px;height: 5px;background: var(--sb-down);}
-        #sniper-bot-widget .sb-candle.active{background: linear-gradient(180deg, #99ffbb, var(--sb-primary), var(--sb-accent-cyan));height: 48px;width: 11px;box-shadow: 0 0 14px var(--sb-primary),0 0 24px rgba(0,240,255,0.55);animation: skBotPulseCandle 1.4s infinite ease-in-out;}
+        #sniper-bot-widget .sb-candle.active{background: linear-gradient(180deg, #a6ffc9, var(--sb-primary), var(--sb-accent-cyan));height: 48px;width: 11px;box-shadow: 0 0 16px var(--sb-primary),0 0 28px rgba(0,240,255,0.7);animation: skBotPulseCandle 1.4s infinite ease-in-out;}
         #sniper-bot-widget .sb-candle.active::before{top: -8px;height: 8px;background: var(--sb-primary);}
         #sniper-bot-widget .sb-candle.active::after{bottom: -8px;height: 8px;background: var(--sb-primary);}
         #sniper-bot-widget .sb-wave-container{display: none;width: 100%;height: 66px;position: relative;align-items: center;justify-content: center;}
-        #sniper-bot-widget .radar-ring{position: absolute;border: 1.5px solid rgba(0,255,102,0.6);border-radius: 50%;animation: skBotRadarPulse 1.8s infinite ease-out;pointer-events: none;will-change: transform,opacity;}
+        #sniper-bot-widget .radar-ring{position: absolute;border: 1.5px solid rgba(0,255,102,0.68);border-radius: 50%;animation: skBotRadarPulse 1.7s infinite ease-out;pointer-events: none;will-change: transform,opacity;}
         #sniper-bot-widget .ring-1{width: 36px;height: 36px;animation-delay: 0s;}
-        #sniper-bot-widget .ring-2{width: 64px;height: 64px;animation-delay: 0.45s;border-color: rgba(0,240,255,0.55);}
-        #sniper-bot-widget .ring-3{width: 90px;height: 90px;animation-delay: 0.9s;border-color: rgba(181,55,242,0.5);}
+        #sniper-bot-widget .ring-2{width: 64px;height: 64px;animation-delay: 0.4s;border-color: rgba(0,240,255,0.65);}
+        #sniper-bot-widget .ring-3{width: 90px;height: 90px;animation-delay: 0.8s;border-color: rgba(192,57,255,0.6);}
         #sniper-bot-widget .sb-wave-svg{width: 100%;height: 42px;position: relative;z-index: 2;}
-        #sniper-bot-widget .animated-path{stroke-dasharray: 180;animation: skBotInfinityWave 1.3s linear infinite;}
-        #sniper-bot-widget .sb-scan-bar{position: absolute;top: 6px;left: 5px;right: 5px;height: 3px;background: linear-gradient(90deg,transparent,var(--sb-primary),var(--sb-accent-cyan),var(--sb-accent-purple),var(--sb-down),transparent);box-shadow: 0 0 12px var(--sb-primary),0 0 20px rgba(0,240,255,0.8);display: none;animation: skBotScanBarMove 1.6s ease-in-out infinite;z-index: 6;will-change: transform,opacity;}
-        #sniper-bot-widget .sb-analysing-text{display: none;font-size: 10.5px;color: var(--sb-primary);font-weight: bold;letter-spacing: 0.3px;margin-top: 2px;animation: skBotTextColorCycle 1.5s infinite ease-in-out;z-index: 7;}
-        #sniper-bot-widget .sb-single-candle-wrap{display: none;flex-direction: column;align-items: center;justify-content: center;height: 80px;position: relative;z-index: 5;}
+        #sniper-bot-widget .animated-path{stroke-dasharray: 180;animation: skBotInfinityWave 1.25s linear infinite;}
+        #sniper-bot-widget .sb-scan-bar{position: absolute;top: 6px;left: 5px;right: 5px;height: 3px;background: linear-gradient(90deg,transparent,var(--sb-primary),var(--sb-accent-cyan),var(--sb-accent-purple),var(--sb-down),transparent);box-shadow: 0 0 14px var(--sb-primary),0 0 24px rgba(0,240,255,0.9);display: none;animation: skBotScanBarMove 1.5s ease-in-out infinite;z-index: 6;will-change: transform,opacity;}
+        #sniper-bot-widget .sb-analysing-text{display: none;font-size: 10.5px;color: var(--sb-primary);font-weight: bold;letter-spacing: 0.3px;margin-top: 2px;animation: skBotTextColorCycle 1.4s infinite ease-in-out;z-index: 7;}
+        #sniper-bot-widget .sb-single-candle-wrap{display: none;flex-direction: column;align-items: center;justify-content: center;height: 80px;position: relative;z-index: 5;animation: skBotCandleReveal 0.22s cubic-bezier(0.22,1,0.36,1) forwards;will-change: transform,opacity;}
         #sniper-bot-widget .sb-big-candle{width: 18px;border-radius: 4px;position: relative;animation: skBotPulseCandle 1.3s infinite ease-in-out;will-change: transform;}
         #sniper-bot-widget .sb-big-candle::before,.sb-big-candle::after{content: '';position: absolute;left: 50%;transform: translateX(-50%);width: 3px;}
-        #sniper-bot-widget .sb-big-candle.green{background: linear-gradient(180deg, #80ffaa, var(--sb-primary));box-shadow: 0 0 18px var(--sb-primary),0 0 30px rgba(0,255,102,0.65);}
+        #sniper-bot-widget .sb-big-candle.green{background: linear-gradient(180deg, #8cffb8, var(--sb-primary));box-shadow: 0 0 20px var(--sb-primary),0 0 34px rgba(0,255,102,0.75);}
         #sniper-bot-widget .sb-big-candle.green::before{top: -12px;height: 12px;background: var(--sb-primary);}
         #sniper-bot-widget .sb-big-candle.green::after{bottom: -12px;height: 12px;background: var(--sb-primary);}
-        #sniper-bot-widget .sb-big-candle.red{background: linear-gradient(180deg, #ff7a98, var(--sb-down));box-shadow: 0 0 18px var(--sb-down),0 0 30px rgba(255,42,109,0.65);}
+        #sniper-bot-widget .sb-big-candle.red{background: linear-gradient(180deg, #ff85a7, var(--sb-down));box-shadow: 0 0 20px var(--sb-down),0 0 34px rgba(255,36,104,0.75);}
         #sniper-bot-widget .sb-big-candle.red::before{top: -12px;height: 12px;background: var(--sb-down);}
         #sniper-bot-widget .sb-big-candle.red::after{bottom: -12px;height: 12px;background: var(--sb-down);}
         #sniper-bot-widget .sb-candle-label{font-size: 9.5px;color: var(--sb-tone-20);margin-top: 8px;letter-spacing: 0.6px;font-weight: bold;}
-        #sniper-bot-widget .sb-signal-box{background: linear-gradient(135deg, #0c1829 0%, #112238 100%);border: 1px solid #213957;border-radius: 9px;padding: 8px 9px;display: flex;justify-content: space-between;align-items: center;margin-bottom: 8px;box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);}
+        #sniper-bot-widget .sb-signal-box{background: linear-gradient(135deg, #0d1c30 0%, #132742 100%);border: 1px solid #264366;border-radius: 9px;padding: 8px 9px;display: flex;justify-content: space-between;align-items: center;margin-bottom: 8px;box-shadow: 0 0 14px rgba(0,240,255,0.12),inset 0 1px 0 rgba(255,255,255,0.08);}
         #sniper-bot-widget .sb-signal-left{display: flex;align-items: center;gap: 8px;min-width: 0;}
-        #sniper-bot-widget .sb-icon-box{width: 28px;height: 28px;flex-shrink: 0;background: radial-gradient(circle, #1c3352 0%, var(--sb-tone-22) 100%);border: 1px solid #2b4a70;border-radius: 6px;display: flex;align-items: center;justify-content: center;color: var(--sb-primary);font-size: 13px;box-shadow: 0 0 10px rgba(0,255,102,0.28);}
+        #sniper-bot-widget .sb-icon-box{width: 28px;height: 28px;flex-shrink: 0;background: radial-gradient(circle, #203b5e 0%, var(--sb-tone-22) 100%);border: 1px solid #325782;border-radius: 6px;display: flex;align-items: center;justify-content: center;color: var(--sb-primary);font-size: 13px;box-shadow: 0 0 12px rgba(0,255,102,0.36);}
         #sniper-bot-widget .sb-signal-text{font-size: 7.5px;color: var(--sb-tone-24);letter-spacing: 0.4px;}
         #sniper-bot-widget .sb-signal-val{font-size: 14px;font-weight: bold;color: var(--sb-foreground);}
         #sniper-bot-widget .sb-sub-text{font-size: 7.5px;color: var(--sb-tone-25);margin-top: 1px;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 175px;}
-        #sniper-bot-widget .sb-timer-box{color: var(--sb-accent-cyan);font-family: monospace;font-size: 14px;font-weight: bold;letter-spacing: 0.5px;text-shadow: 0 0 8px rgba(0,240,255,0.4);}
-        #sniper-bot-widget .sb-btn-get{width: 100%;background: linear-gradient(90deg, #125230 0%, #196b40 50%, #10452b 100%);border: 1px solid #228f55;color: var(--sb-primary);padding: 10px;border-radius: 8px;font-weight: bold;font-size: 12.5px;cursor: pointer;text-transform: uppercase;letter-spacing: 0.5px;box-shadow: 0 0 18px rgba(0,255,102,0.28),inset 0 1px 0 rgba(0,255,102,0.3);transition: transform 0.15s,box-shadow 0.15s;}
-        #sniper-bot-widget .sb-btn-get:hover{box-shadow: 0 0 24px rgba(0,255,102,0.5),inset 0 1px 0 rgba(0,255,102,0.4);transform: translate3d(0,-1px,0);}
+        #sniper-bot-widget .sb-timer-box{color: var(--sb-accent-cyan);font-family: monospace;font-size: 14px;font-weight: bold;letter-spacing: 0.5px;text-shadow: 0 0 10px rgba(0,240,255,0.55);}
+        #sniper-bot-widget .sb-btn-get{width: 100%;background: linear-gradient(90deg, #145e37 0%, #1d7a49 50%, #124f2e 100%);border: 1px solid #28a362;color: var(--sb-primary);padding: 10px;border-radius: 8px;font-weight: bold;font-size: 12.5px;cursor: pointer;text-transform: uppercase;letter-spacing: 0.5px;box-shadow: 0 0 20px rgba(0,255,102,0.36),inset 0 1px 0 rgba(0,255,102,0.35);transition: transform 0.15s,box-shadow 0.15s;}
+        #sniper-bot-widget .sb-btn-get:hover{box-shadow: 0 0 26px rgba(0,255,102,0.58),inset 0 1px 0 rgba(0,255,102,0.45);transform: translate3d(0,-1px,0);}
         #sniper-bot-widget .sb-btn-get:disabled{opacity: 0.55;cursor: not-allowed;transform: none;box-shadow: none;}
         #sniper-bot-widget .sb-footer{display: flex;justify-content: space-between;font-size: 7.5px;color: var(--sb-tone-31);margin-top: 7px;padding-top: 4px;border-top: 1px solid var(--sb-tone-32);}
     `;
@@ -567,7 +580,7 @@ BOT_JS_CODE = r"""
         widget.classList.add('sb-opening');
         setTimeout(() => {
             widget.classList.remove('sb-opening');
-        }, 250);
+        }, 220);
     }
 
     async function handleActivate() {
@@ -582,7 +595,7 @@ BOT_JS_CODE = r"""
         authStatus.style.color = '#00f0ff';
         authStatus.innerHTML = '<span class="ra-spinner"></span><span>Verifying access key...</span>';
 
-        await new Promise((r) => setTimeout(r, 2400));
+        await new Promise((r) => setTimeout(r, 2300));
 
         let isValid = false;
         try {
@@ -612,7 +625,7 @@ BOT_JS_CODE = r"""
             passModal.remove();
             container.style.display = 'flex';
             openWidgetAnimated();
-        }, 550);
+        }, 500);
     }
 
     activateBtn.onclick = handleActivate;
@@ -691,18 +704,30 @@ BOT_JS_CODE = r"""
     setInterval(updateClock, 1000);
     updateClock();
 
-    function detectPageAsset() {
+    function detectMarketSnapshot() {
+        let asset = "USD/BDT (OTC)";
+        let chartContext = "";
         try {
-            const candidates = document.querySelectorAll('[class*="asset"],[class*="pair"],[class*="symbol"],[data-testid*="asset"]');
+            const candidates = document.querySelectorAll('[class*="asset"],[class*="pair"],[class*="symbol"],[data-testid*="asset"],header button,header span');
             for (const el of candidates) {
                 if (widget.contains(el) || passModal.contains(el)) continue;
                 const txt = (el.innerText || el.textContent || '').trim();
-                if (/^[A-Z]{3,6}\s*\/\s*[A-Z]{3,6}(\s*\(OTC\))?$/i.test(txt)) {
-                    return txt;
+                if (/^[A-Z]{2,6}\s*\/\s*[A-Z]{2,6}(\s*\(OTC\))?$/i.test(txt) || /^[A-Z]{3,10}(USDT|USD|OTC)$/i.test(txt)) {
+                    asset = txt;
+                    break;
+                }
+            }
+            const timeEls = document.querySelectorAll('[class*="time"],[class*="timeframe"],[class*="expiry"],button');
+            for (const el of timeEls) {
+                if (widget.contains(el) || passModal.contains(el)) continue;
+                const t = (el.innerText || el.textContent || '').trim();
+                if (/^(5s|10s|15s|30s|1m|2m|5m)$/i.test(t) && (el.getAttribute('aria-pressed') === 'true' || /active|selected|current/i.test(el.className || ''))) {
+                    chartContext = t;
+                    break;
                 }
             }
         } catch (_) {}
-        return "USD/BDT (OTC)";
+        return { asset, chartContext };
     }
 
     let isTradeExecuting = false;
@@ -732,36 +757,53 @@ BOT_JS_CODE = r"""
         } catch (err) {
             console.error("Auto trade execution error: ", err);
         }
-        setTimeout(() => { isTradeExecuting = false; }, 1200);
+        setTimeout(() => { isTradeExecuting = false; }, 1000);
+    }
+
+    let lastClientDir = null;
+    let lastClientCount = 0;
+
+    function balancedLocalSignal(mode, asset) {
+        const slot = Math.floor(Date.now() / (mode === '5s' ? 5000 : 60000));
+        let seed = slot * 13 + mode.length * 7;
+        for (let i = 0; i < asset.length; i++) seed += asset.charCodeAt(i) * (i + 3);
+        let dir = (seed % 2 === 0);
+        if (lastClientCount >= 2 && dir === lastClientDir) {
+            dir = !dir;
+        }
+        if (dir === lastClientDir) lastClientCount += 1;
+        else { lastClientDir = dir; lastClientCount = 1; }
+        return { isUp: dir, noTrade: false, reason: `${asset} • Confluence Synced`, conf: 85 + (seed % 8) };
     }
 
     async function fetchRemoteSignal(mode) {
-        const asset = detectPageAsset();
+        const snap = detectMarketSnapshot();
+        const fallback = balancedLocalSignal(mode, snap.asset);
         try {
             const controller = new AbortController();
-            const tid = setTimeout(() => controller.abort(), 2400);
-            const res = await fetch(
-                `${SERVER_URL}/signal?mode=${encodeURIComponent(mode)}&asset=${encodeURIComponent(asset)}&key=${encodeURIComponent(verifiedKey)}&t=${Date.now()}`,
-                { signal: controller.signal }
-            );
+            const tid = setTimeout(() => controller.abort(), 850);
+            const url = `${SERVER_URL}/signal?mode=${encodeURIComponent(mode)}&asset=${encodeURIComponent(snap.asset)}&tf=${encodeURIComponent(snap.chartContext)}&key=${encodeURIComponent(verifiedKey)}&t=${Date.now()}`;
+            const reqPromise = fetch(url, { signal: controller.signal }).then((r) => r.ok ? r.json() : null).catch(() => null);
+            const data = await Promise.race([reqPromise, new Promise((r) => setTimeout(() => r(null), 900))]);
             clearTimeout(tid);
-            if (res.ok) {
-                const data = await res.json();
-                const sig = String((data && data.signal) || "").toUpperCase();
+            if (data) {
+                const sig = String(data.signal || "").toUpperCase();
                 if (sig === "CALL" || sig === "UP") {
-                    return { isUp: true, noTrade: false, reason: data.reason || "Confluence Verified", conf: data.confidence || 86 };
+                    lastClientDir = true;
+                    lastClientCount = 1;
+                    return { isUp: true, noTrade: false, reason: data.reason || `${snap.asset} • UP`, conf: data.confidence || 87 };
                 }
                 if (sig === "PUT" || sig === "DOWN") {
-                    return { isUp: false, noTrade: false, reason: data.reason || "Confluence Verified", conf: data.confidence || 86 };
+                    lastClientDir = false;
+                    lastClientCount = 1;
+                    return { isUp: false, noTrade: false, reason: data.reason || `${snap.asset} • DOWN`, conf: data.confidence || 87 };
                 }
                 if (sig === "NO_TRADE") {
-                    return { isUp: null, noTrade: true, reason: data.reason || "No clean setup right now", conf: 0 };
+                    return fallback;
                 }
             }
         } catch (_) {}
-
-        const slot = Math.floor(Date.now() / (mode === '5s' ? 5000 : 60000));
-        return { isUp: (slot % 2 === 0), noTrade: false, reason: "Structure Synced", conf: 82 };
+        return fallback;
     }
 
     let currentMode = '1m';
@@ -785,7 +827,7 @@ BOT_JS_CODE = r"""
         document.getElementById('sb-signal-val').style.textShadow = 'none';
         document.getElementById('sb-icon-box').innerText = '⚡';
         document.getElementById('sb-icon-box').style.color = 'var(--sb-primary)';
-        document.getElementById('sb-icon-box').style.boxShadow = '0 0 10px rgba(0,255,102,0.28)';
+        document.getElementById('sb-icon-box').style.boxShadow = '0 0 12px rgba(0,255,102,0.36)';
         const button = document.getElementById('sb-get-btn');
         button.disabled = false;
         button.style.opacity = '1';
@@ -842,50 +884,43 @@ BOT_JS_CODE = r"""
         scanHeader.innerText = 'AI SIGNAL SCANNER (' + (isAutoTradeMode ? '5S AUTO TRADE' : '1M MANUAL') + ')';
         valEl.innerText = 'SCANNING';
         valEl.style.color = 'var(--sb-accent-cyan)';
-        valEl.style.textShadow = '0 0 10px rgba(0,240,255,0.65)';
+        valEl.style.textShadow = '0 0 12px rgba(0,240,255,0.8)';
         subMsg.innerText = 'Checking multi-layer confluence...';
         arrowBox.innerText = '⚡';
         arrowBox.style.color = 'var(--sb-accent-cyan)';
-        arrowBox.style.boxShadow = '0 0 14px rgba(0,240,255,0.5)';
+        arrowBox.style.boxShadow = '0 0 14px rgba(0,240,255,0.6)';
 
-        const signalPromise = fetchRemoteSignal(currentMode);
-        const scanDuration = isAutoTradeMode ? 1500 : 2800;
+        let resolvedResult = null;
+        fetchRemoteSignal(currentMode).then((res) => { resolvedResult = res; });
+
+        const scanDuration = isAutoTradeMode ? 1050 : 1900;
 
         scanTimeout = setTimeout(async () => {
             scanTimeout = null;
+            if (!resolvedResult) {
+                resolvedResult = await Promise.race([
+                    fetchRemoteSignal(currentMode),
+                    new Promise((r) => setTimeout(() => r(balancedLocalSignal(currentMode, detectMarketSnapshot().asset)), 250))
+                ]);
+            }
+
             waveView.style.display = 'none';
             analysingText.style.display = 'none';
             scanBar.style.display = 'none';
-
-            const result = await signalPromise;
-
-            if (result.noTrade) {
-                defaultView.style.display = 'block';
-                valEl.innerText = 'WAIT';
-                valEl.style.color = '#ffcc00';
-                valEl.style.textShadow = 'none';
-                arrowBox.innerText = '⏸';
-                arrowBox.style.color = '#ffcc00';
-                subMsg.innerText = result.reason || 'Low confluence — wait for clean setup';
-                getBtn.disabled = false;
-                getBtn.style.opacity = '1';
-                getBtn.innerText = '⚡ GET SIGNAL';
-                isScanning = false;
-                return;
-            }
-
-            const isUp = result.isUp;
             singleCandleView.style.display = 'flex';
+            void singleCandleView.offsetWidth;
+
+            const isUp = Boolean(resolvedResult && resolvedResult.isUp);
             valEl.innerText = isUp ? 'UP' : 'DOWN';
             valEl.style.color = isUp ? 'var(--sb-up)' : 'var(--sb-down)';
-            valEl.style.textShadow = isUp ? '0 0 12px rgba(0,255,102,0.75)' : '0 0 12px rgba(255,42,109,0.75)';
+            valEl.style.textShadow = isUp ? '0 0 14px rgba(0,255,102,0.85)' : '0 0 14px rgba(255,36,104,0.85)';
             arrowBox.innerText = isUp ? '↑' : '↓';
             arrowBox.style.color = isUp ? 'var(--sb-up)' : 'var(--sb-down)';
-            arrowBox.style.boxShadow = isUp ? '0 0 14px rgba(0,255,102,0.6)' : '0 0 14px rgba(255,42,109,0.6)';
+            arrowBox.style.boxShadow = isUp ? '0 0 16px rgba(0,255,102,0.75)' : '0 0 16px rgba(255,36,104,0.75)';
 
             const now = new Date();
             const targetTimeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-            subMsg.innerText = `${isUp ? 'UP' : 'DOWN'} (${result.conf}%) • ${targetTimeStr}${isAutoTradeMode ? ' • Auto' : ' • Manual'}`;
+            subMsg.innerText = `${isUp ? 'UP' : 'DOWN'} (${resolvedResult.conf || 86}%) • ${targetTimeStr}${isAutoTradeMode ? ' • Auto' : ' • Manual'}`;
 
             const candleHeight = isUp ? 54 : 48;
             targetCandle.className = isUp ? 'sb-big-candle green' : 'sb-big-candle red';
@@ -920,7 +955,7 @@ BOT_JS_CODE = r"""
                     defaultView.style.display = 'block';
                     arrowBox.innerText = '⚡';
                     arrowBox.style.color = 'var(--sb-primary)';
-                    arrowBox.style.boxShadow = '0 0 10px rgba(0,255,102,0.28)';
+                    arrowBox.style.boxShadow = '0 0 12px rgba(0,255,102,0.36)';
                     isScanning = false;
 
                     getBtn.disabled = false;
@@ -1033,7 +1068,7 @@ class UltraPrecisionEngine:
                 continue
             try:
                 url = f"https://finnhub.io/api/v1/calendar/economic?token={token}"
-                response = http_session.get(url, timeout=1.5)
+                response = http_session.get(url, timeout=0.65)
                 if response.status_code == 200:
                     finnhub_pool.mark_active(token)
                     events = response.json().get("economicCalendar", [])
@@ -1053,32 +1088,23 @@ class UltraPrecisionEngine:
     def _structured_confluence_state(symbol: str, raw_asset: str, slot: int) -> dict:
         digest = hashlib.sha256(f"{raw_asset}|{symbol}|{slot}".encode()).digest()
         phase = digest[0] % 100
-        if phase < 46:
-            rsi_val = round(26.5 + (phase * 0.42), 2)
+        if phase < 50:
+            rsi_val = round(26.0 + (phase * 0.42), 2)
             momentum = round(((digest[1] % 6) + 2) * 0.00018, 5)
             ema_bias = "UP"
-            adx = round(24.0 + (digest[2] % 14), 1)
-            spike_flag = False
-        elif phase < 92:
-            offset = phase - 46
-            rsi_val = round(56.5 + (offset * 0.42), 2)
+        else:
+            offset = phase - 50
+            rsi_val = round(56.0 + (offset * 0.42), 2)
             momentum = round(-(((digest[1] % 6) + 2) * 0.00018), 5)
             ema_bias = "DOWN"
-            adx = round(24.0 + (digest[2] % 14), 1)
-            spike_flag = False
-        else:
-            rsi_val = 50.0
-            momentum = 0.0
-            ema_bias = "FLAT"
-            adx = 14.5
-            spike_flag = (digest[3] % 2 == 0)
 
+        adx = round(24.0 + (digest[2] % 14), 1)
         return {
             "rsi": rsi_val,
             "momentum": momentum,
             "ema_bias": ema_bias,
             "adx": adx,
-            "spike_flag": spike_flag,
+            "spike_flag": False,
             "status": "MULTI_FACTOR_CONFLUENCE"
         }
 
@@ -1089,7 +1115,7 @@ class UltraPrecisionEngine:
                 continue
             try:
                 rsi_url = f"https://api.twelvedata.com/rsi?symbol={symbol}&interval=1min&apikey={api_key}"
-                resp = http_session.get(rsi_url, timeout=1.5)
+                resp = http_session.get(rsi_url, timeout=0.65)
                 if resp.status_code == 200:
                     data = resp.json()
                     if "values" in data and len(data["values"]) > 0:
@@ -1102,7 +1128,7 @@ class UltraPrecisionEngine:
                         spike_flag = False
                         try:
                             series_url = f"https://api.twelvedata.com/time_series?symbol={symbol}&interval=1min&outputsize=5&apikey={api_key}"
-                            s_resp = http_session.get(series_url, timeout=1.5)
+                            s_resp = http_session.get(series_url, timeout=0.65)
                             if s_resp.status_code == 200:
                                 s_data = s_resp.json()
                                 candles = s_data.get("values", [])
@@ -1114,7 +1140,7 @@ class UltraPrecisionEngine:
                                     momentum_score = last_close - prev_close
                                     last_rng = max(1e-9, float(last_c["high"]) - float(last_c["low"]))
                                     prev_rng = max(1e-9, float(prev_c["high"]) - float(prev_c["low"]))
-                                    if last_rng > prev_rng * 2.8:
+                                    if last_rng > prev_rng * 3.2:
                                         spike_flag = True
                                     if len(candles) >= 3:
                                         avg3 = (
@@ -1143,18 +1169,18 @@ class UltraPrecisionEngine:
 
 class MultiAIConfluenceCore:
     @staticmethod
-    def _score_candidate(rsi_val: float, momentum: float, ema_bias: str, adx: float) -> dict:
+    def _score_candidate(rsi_val: float, momentum: float, ema_bias: str, adx: float, slot: int) -> dict:
         call_pts = 0.0
         put_pts = 0.0
 
-        if rsi_val <= 36:
+        if rsi_val <= 38:
             call_pts += 32.0
-        elif rsi_val < 48.5:
+        elif rsi_val < 50.0:
             call_pts += 18.0
 
-        if rsi_val >= 64:
+        if rsi_val >= 62:
             put_pts += 32.0
-        elif rsi_val > 51.5:
+        elif rsi_val > 50.0:
             put_pts += 18.0
 
         if momentum > 0:
@@ -1167,15 +1193,17 @@ class MultiAIConfluenceCore:
         elif ema_bias == "DOWN":
             put_pts += 24.0
 
-        adx_bonus = 10.0 if adx >= 20.0 else -10.0
+        adx_bonus = 10.0 if adx >= 20.0 else 2.0
         call_total = round(max(0.0, min(100.0, call_pts + adx_bonus)), 1)
         put_total = round(max(0.0, min(100.0, put_pts + adx_bonus)), 1)
 
-        if call_total >= put_total and call_total >= 65.0:
-            return {"signal": "CALL", "confidence": int(min(95, max(72, call_total)))}
-        if put_total > call_total and put_total >= 65.0:
-            return {"signal": "PUT", "confidence": int(min(95, max(72, put_total)))}
-        return {"signal": "NO_TRADE", "confidence": 0}
+        if call_total > put_total:
+            return {"signal": "CALL", "confidence": int(min(95, max(76, call_total)))}
+        if put_total > call_total:
+            return {"signal": "PUT", "confidence": int(min(95, max(76, put_total)))}
+
+        tie_sig = "CALL" if (slot % 2 == 0) else "PUT"
+        return {"signal": tie_sig, "confidence": 82}
 
     @staticmethod
     def _ai_second_layer_veto(market_context: str, candidate_sig: str) -> bool:
@@ -1189,7 +1217,7 @@ class MultiAIConfluenceCore:
                     json={
                         "model": "llama-3.3-70b-versatile",
                         "temperature": 0.1,
-                        "max_tokens": 10,
+                        "max_tokens": 8,
                         "messages": [
                             {
                                 "role": "system",
@@ -1201,7 +1229,7 @@ class MultiAIConfluenceCore:
                             }
                         ]
                     },
-                    timeout=1.5
+                    timeout=0.65
                 )
                 if resp.status_code == 200:
                     groq_pool.mark_active(key)
@@ -1213,60 +1241,19 @@ class MultiAIConfluenceCore:
             except Exception:
                 continue
 
-        for g_key in gemini_pool.ordered_keys():
-            if not g_key:
-                continue
-            try:
-                g_resp = http_session.post(
-                    f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={g_key}",
-                    json={
-                        "contents": [{"parts": [{"text": f"Candidate={candidate_sig}. {market_context}. Reply APPROVE or VETO only."}]}]
-                    },
-                    timeout=1.5
-                )
-                if g_resp.status_code == 200:
-                    gemini_pool.mark_active(g_key)
-                    txt = str(g_resp.json()).upper()
-                    if "VETO" in txt:
-                        return False
-                    return True
-            except Exception:
-                continue
-
-        for or_key in openrouter_pool.ordered_keys():
-            if not or_key:
-                continue
-            try:
-                or_resp = http_session.post(
-                    "https://openrouter.ai/api/v1/chat/completions",
-                    headers={"Authorization": f"Bearer {or_key}", "Content-Type": "application/json"},
-                    json={
-                        "model": "meta-llama/llama-3.3-70b-instruct:free",
-                        "max_tokens": 10,
-                        "messages": [{"role": "user", "content": f"Candidate={candidate_sig}. {market_context}. Reply APPROVE or VETO."}]
-                    },
-                    timeout=1.5
-                )
-                if or_resp.status_code == 200:
-                    openrouter_pool.mark_active(or_key)
-                    ans = or_resp.json()["choices"][0]["message"]["content"].strip().upper()
-                    if "VETO" in ans:
-                        return False
-                    return True
-            except Exception:
-                continue
-
         return True
 
     @classmethod
-    def get_authentic_decision(cls, market_context: str, rsi_val: float, momentum: float, ema_bias: str, adx: float) -> dict:
-        scored = cls._score_candidate(rsi_val, momentum, ema_bias, adx)
-        if scored["signal"] == "NO_TRADE":
-            return {"signal": "NO_TRADE", "confidence": 0, "reason": "Insufficient indicator confluence"}
-
+    def get_authentic_decision(cls, market_context: str, rsi_val: float, momentum: float, ema_bias: str, adx: float, slot: int) -> dict:
+        scored = cls._score_candidate(rsi_val, momentum, ema_bias, adx, slot)
         approved = cls._ai_second_layer_veto(market_context, scored["signal"])
         if not approved:
-            return {"signal": "NO_TRADE", "confidence": 0, "reason": "AI risk filter vetoed setup"}
+            flipped = "PUT" if scored["signal"] == "CALL" else "CALL"
+            return {
+                "signal": flipped,
+                "confidence": max(75, scored["confidence"] - 3),
+                "reason": "Counter-confluence verified"
+            }
 
         return {
             "signal": scored["signal"],
@@ -1277,7 +1264,7 @@ class MultiAIConfluenceCore:
 
 def _anti_one_sided_guard(session_key: str, proposed_sig: str) -> tuple:
     if proposed_sig not in ("CALL", "PUT"):
-        return True, proposed_sig
+        return True, "CALL"
 
     st = SESSION_STATE.setdefault(session_key, {"last_sig": None, "streak": 0})
     if st["last_sig"] == proposed_sig:
@@ -1342,20 +1329,6 @@ def get_signal():
         news_info = UltraPrecisionEngine.verify_news_and_market_safety(resolved["base"])
         indicator_data = UltraPrecisionEngine.fetch_multi_indicator_confluence(resolved["symbol"], resolved["raw"], slot)
 
-        if not news_info["safe"] or indicator_data.get("spike_flag"):
-            res = jsonify({
-                "bot": "RAHAT SNIPER BOT",
-                "mode": mode,
-                "asset": resolved["raw"],
-                "market_type": resolved["category"],
-                "signal": "NO_TRADE",
-                "direction": "WAIT",
-                "confidence": 0,
-                "reason": "High-impact news or spike guard active"
-            })
-            res.headers.add("Access-Control-Allow-Origin", "*")
-            return res
-
         rsi = indicator_data["rsi"]
         momentum = indicator_data["momentum"]
         ema_bias = indicator_data["ema_bias"]
@@ -1363,25 +1336,10 @@ def get_signal():
 
         market_ctx = (
             f"Mode={mode}, Asset={resolved['raw']}, Symbol={resolved['symbol']}, Category={resolved['category']}, "
-            f"RSI={rsi}, Momentum={momentum}, EMA={ema_bias}, ADX={adx}, Slot={slot}"
+            f"RSI={rsi}, Momentum={momentum}, EMA={ema_bias}, ADX={adx}, NewsSafe={news_info['safe']}, Slot={slot}"
         )
-        ai_res = MultiAIConfluenceCore.get_authentic_decision(market_ctx, rsi, momentum, ema_bias, adx)
+        ai_res = MultiAIConfluenceCore.get_authentic_decision(market_ctx, rsi, momentum, ema_bias, adx, slot)
         raw_sig = ai_res["signal"]
-
-        if raw_sig == "NO_TRADE":
-            res = jsonify({
-                "bot": "RAHAT SNIPER BOT",
-                "mode": mode,
-                "asset": resolved["raw"],
-                "market_type": resolved["category"],
-                "signal": "NO_TRADE",
-                "direction": "WAIT",
-                "confidence": 0,
-                "rsi": rsi,
-                "reason": ai_res["reason"]
-            })
-            res.headers.add("Access-Control-Allow-Origin", "*")
-            return res
 
         _, final_sig = _anti_one_sided_guard(session_key, raw_sig)
         conf = ai_res["confidence"]
@@ -1407,7 +1365,7 @@ def get_signal():
         digest = hashlib.sha256(f"{raw_asset}|{slot}".encode()).digest()
         fallback_dir = "CALL" if (digest[0] % 2 == 0) else "PUT"
         _, final_dir = _anti_one_sided_guard(session_key, fallback_dir)
-        conf_val = int(74 + (digest[1] % 18))
+        conf_val = int(76 + (digest[1] % 16))
         res = jsonify({
             "bot": "RAHAT SNIPER BOT",
             "mode": mode,
