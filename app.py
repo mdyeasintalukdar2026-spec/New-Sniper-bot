@@ -79,163 +79,147 @@ BOT_JS_CODE = r"""
     style.id = 'sniper-bot-style';
     style.innerHTML = `
         #sniper-bot-widget,#sniper-circle-container{
-            --sb-down: #ff3366;
-            --sb-tone-1: #0d131d;
-            --sb-background: #080d14;
-            --sb-tone-3: #1c2e42;
-            --sb-foreground: #fff;
-            --sb-surface: #0d141e;
-            --sb-tone-6: #172638;
-            --sb-tone-7: #7b8f9e;
-            --sb-tone-8: #141f2e;
-            --sb-tone-9: #22364c;
+            --sb-down: #ff2a6d;
+            --sb-tone-1: #0a101b;
+            --sb-background: #060b13;
+            --sb-tone-3: #1e3552;
+            --sb-foreground: #ffffff;
+            --sb-surface: #0b1422;
+            --sb-tone-6: #182a42;
+            --sb-tone-7: #8ba3b8;
+            --sb-tone-8: #122033;
+            --sb-tone-9: #253d5c;
             --sb-primary: #00ff66;
-            --sb-secondary: #60a5fa;
-            --sb-accent-purple: #a855f7;
-            --sb-accent-cyan: #22d3ee;
-            --sb-accent-gold: #fbbf24;
-            --sb-tone-11: #0b2216;
-            --sb-tone-12: #14482c;
-            --sb-tone-13: #0d1722;
-            --sb-tone-14: #1b2d42;
-            --sb-tone-15: #7b93a8;
-            --sb-tone-16: #0c2619;
-            --sb-tone-17: #04070b;
-            --sb-tone-18: #152230;
-            --sb-tone-19: #536778;
-            --sb-tone-20: #8a9ba8;
-            --sb-tone-21: #1a293b;
-            --sb-tone-22: #14202e;
-            --sb-tone-23: #23374c;
-            --sb-tone-24: #6a7d90;
-            --sb-tone-25: #55687a;
-            --sb-tone-26: #5c7285;
-            --sb-tone-27: #123d26;
-            --sb-tone-28: #0c2c1b;
-            --sb-tone-29: #185a38;
-            --sb-tone-30: #0f3521;
-            --sb-tone-31: #4a5c6d;
-            --sb-tone-32: #121c27;
+            --sb-secondary: #38bdf8;
+            --sb-accent-purple: #b537f2;
+            --sb-accent-cyan: #00f0ff;
+            --sb-accent-gold: #ffcc00;
+            --sb-tone-11: #092617;
+            --sb-tone-12: #155934;
+            --sb-tone-13: #0b1624;
+            --sb-tone-14: #1c324d;
+            --sb-tone-15: #88a2ba;
+            --sb-tone-16: #0a2b1c;
+            --sb-tone-17: #03060a;
+            --sb-tone-18: #15263b;
+            --sb-tone-20: #9cb0c2;
+            --sb-tone-21: #1b2e47;
+            --sb-tone-22: #112033;
+            --sb-tone-23: #243d5c;
+            --sb-tone-24: #7890a6;
+            --sb-tone-25: #647c91;
+            --sb-tone-27: #104528;
+            --sb-tone-28: #0b331d;
+            --sb-tone-29: #196e40;
+            --sb-tone-31: #556b80;
+            --sb-tone-32: #101b29;
             --sb-up: var(--sb-primary);
         }
         @keyframes skBotPulseGlow{
-            0%{box-shadow: 0 0 12px var(--sb-primary),0 0 24px rgba(0,255,102,0.85),0 0 40px rgba(96,165,250,0.5);border-color: var(--sb-primary);transform: scale(1);}
-            33%{box-shadow: 0 0 20px var(--sb-accent-cyan),0 0 36px rgba(34,211,238,0.75),0 0 56px rgba(168,85,247,0.5);border-color: var(--sb-accent-cyan);transform: scale(1.06);}
-            66%{box-shadow: 0 0 22px var(--sb-accent-gold),0 0 42px rgba(251,191,36,0.65),0 0 62px rgba(255,51,102,0.45);border-color: var(--sb-accent-gold);transform: scale(1.09);}
-            100%{box-shadow: 0 0 12px var(--sb-primary),0 0 24px rgba(0,255,102,0.85),0 0 40px rgba(96,165,250,0.5);border-color: var(--sb-primary);transform: scale(1);}
+            0%,100%{box-shadow: 0 0 12px rgba(0,255,102,0.85),0 0 26px rgba(0,240,255,0.55);border-color: var(--sb-primary);transform: translate3d(0,0,0) scale(1);}
+            50%{box-shadow: 0 0 20px rgba(0,240,255,0.95),0 0 38px rgba(181,55,242,0.7),0 0 50px rgba(255,204,0,0.45);border-color: var(--sb-accent-cyan);transform: translate3d(0,0,0) scale(1.06);}
         }
         @keyframes skBotPanelPopOpen{
-            0%{opacity: 0;transform: translate(-50%,-50%) scale(0.76) rotate(-2deg);filter: brightness(1.45);}
-            60%{opacity: 1;transform: translate(-50%,-50%) scale(1.03) rotate(0deg);filter: brightness(1.1);}
-            100%{opacity: 1;transform: translate(-50%,-50%) scale(1) rotate(0deg);filter: brightness(1);}
+            0%{opacity: 0;transform: translate3d(-50%,-50%,0) scale(0.84);}
+            100%{opacity: 1;transform: translate3d(-50%,-50%,0) scale(1);}
         }
         @keyframes skBotPulseCandle{
-            0%,100%{opacity: 0.85;transform: scaleY(1);}
-            50%{opacity: 1;transform: scaleY(1.14);}
+            0%,100%{opacity: 0.88;transform: scale3d(1,1,1);}
+            50%{opacity: 1;transform: scale3d(1,1.12,1);}
         }
         @keyframes skBotSmoothFloatChart{
-            0%{transform: translateX(-14px);}
-            50%{transform: translateX(14px);}
-            100%{transform: translateX(-14px);}
+            0%,100%{transform: translate3d(-10px,0,0);}
+            50%{transform: translate3d(10px,0,0);}
         }
         @keyframes skBotInfinityWave{
-            0%{stroke-dashoffset: 180;filter: drop-shadow(0 0 4px var(--sb-primary));}
-            50%{filter: drop-shadow(0 0 11px var(--sb-accent-cyan));}
-            100%{stroke-dashoffset: 0;filter: drop-shadow(0 0 4px var(--sb-primary));}
+            0%{stroke-dashoffset: 180;}
+            100%{stroke-dashoffset: 0;}
         }
         @keyframes skBotScanBarMove{
-            0%{top: 2%;opacity: 0.4;}
-            50%{top: 86%;opacity: 1;}
-            100%{top: 2%;opacity: 0.4;}
+            0%,100%{transform: translate3d(0,0,0);opacity: 0.45;}
+            50%{transform: translate3d(0,108px,0);opacity: 1;}
         }
         @keyframes skBotRadarPulse{
-            0%{transform: scale(0.5);opacity: 0.9;border-color: rgba(0,255,102,0.75);}
-            50%{transform: scale(1.25);opacity: 0.25;border-color: rgba(34,211,238,0.8);}
-            100%{transform: scale(0.5);opacity: 0.9;border-color: rgba(0,255,102,0.75);}
-        }
-        @keyframes skBotNeonBorderShift{
-            0%{box-shadow: 0 15px 35px rgba(0,0,0,0.92),0 0 24px rgba(0,255,102,0.28),inset 0 0 12px rgba(0,255,102,0.08);}
-            50%{box-shadow: 0 15px 35px rgba(0,0,0,0.92),0 0 30px rgba(34,211,238,0.32),inset 0 0 14px rgba(168,85,247,0.1);}
-            100%{box-shadow: 0 15px 35px rgba(0,0,0,0.92),0 0 24px rgba(0,255,102,0.28),inset 0 0 12px rgba(0,255,102,0.08);}
+            0%{transform: scale3d(0.55,0.55,1);opacity: 0.85;}
+            100%{transform: scale3d(1.25,1.25,1);opacity: 0.1;}
         }
         @keyframes skBotTextColorCycle{
-            0%{color: var(--sb-primary);text-shadow: 0 0 10px rgba(0,255,102,0.75);}
-            50%{color: var(--sb-accent-cyan);text-shadow: 0 0 12px rgba(34,211,238,0.75);}
-            100%{color: var(--sb-primary);text-shadow: 0 0 10px rgba(0,255,102,0.75);}
+            0%,100%{color: var(--sb-primary);}
+            50%{color: var(--sb-accent-cyan);}
         }
-        #sniper-circle-container{position: fixed;bottom: 28px;right: 28px;z-index: 999999;display: flex;align-items: center;gap: 6px;user-select: none;cursor: grab;}
-        #sniper-circle-btn{width: 68px;height: 68px;border-radius: 50%;background: radial-gradient(circle at 30% 30%, #1a2942, var(--sb-tone-1));border: 2.5px solid var(--sb-primary);display: flex;align-items: center;justify-content: center;animation: skBotPulseGlow 2.2s infinite ease-in-out;overflow: hidden;cursor: pointer;}
+        #sniper-circle-container{position: fixed;bottom: 24px;right: 24px;z-index: 999999;display: flex;align-items: center;user-select: none;cursor: grab;will-change: transform;}
+        #sniper-circle-btn{width: 66px;height: 66px;border-radius: 50%;background: radial-gradient(circle at 30% 30%, #1d3252, var(--sb-tone-1));border: 2.5px solid var(--sb-primary);display: flex;align-items: center;justify-content: center;animation: skBotPulseGlow 2.4s infinite ease-in-out;overflow: hidden;cursor: pointer;will-change: transform;}
         #sniper-circle-btn img{width: 100%;height: 100%;object-fit: cover;border-radius: 50%;pointer-events: none;}
-        #sniper-bot-widget{display: none;position: fixed;top: 50%;left: 50%;transform: translate(-50%,-50%);width: min(364px,calc(100vw - 24px));max-height: calc(100dvh - 24px);background: linear-gradient(165deg, #0c1524 0%, var(--sb-background) 55%, #070e18 100%);border: 1px solid var(--sb-tone-3);border-radius: 14px;animation: skBotNeonBorderShift 4s infinite ease-in-out;font-family: 'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;color: var(--sb-foreground);z-index: 1000000;overflow: hidden;box-sizing: border-box;}
-        #sniper-bot-widget.sb-opening{animation: skBotPanelPopOpen 0.36s cubic-bezier(0.22,1,0.36,1) forwards, skBotNeonBorderShift 4s infinite ease-in-out;}
-        #sniper-bot-widget .sb-header{background: linear-gradient(90deg, #0d1726 0%, var(--sb-surface) 50%, #141c30 100%);padding: 10px 14px;display: flex;justify-content: space-between;align-items: center;border-bottom: 1px solid var(--sb-tone-6);cursor: grab;}
+        #sniper-bot-widget{display: none;position: fixed;top: 50%;left: 50%;transform: translate3d(-50%,-50%,0);width: min(324px,calc(100vw - 36px));max-height: calc(100dvh - 36px);background: linear-gradient(165deg, #0d192b 0%, var(--sb-background) 55%, #07101d 100%);border: 1.5px solid #234369;border-radius: 14px;box-shadow: 0 14px 34px rgba(0,0,0,0.92),0 0 24px rgba(0,255,102,0.28),0 0 42px rgba(0,240,255,0.16);font-family: 'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;color: var(--sb-foreground);z-index: 1000000;overflow: hidden;box-sizing: border-box;will-change: transform,opacity;}
+        #sniper-bot-widget.sb-opening{animation: skBotPanelPopOpen 0.24s cubic-bezier(0.22,1,0.36,1) forwards;}
+        #sniper-bot-widget .sb-header{background: linear-gradient(90deg, #0e1b30 0%, #11223b 50%, #191836 100%);padding: 8px 12px;display: flex;justify-content: space-between;align-items: center;border-bottom: 1px solid var(--sb-tone-6);cursor: grab;}
         #sniper-bot-widget .sb-header:active{cursor: grabbing;}
-        #sniper-bot-widget .sb-title-wrap{min-width: 0;display: flex;align-items: center;gap: 9px;}
-        #sniper-bot-widget .sb-logo-icon{width: 46px;height: 46px;flex-shrink: 0;border-radius: 50%;border: 1.5px solid var(--sb-accent-gold);box-shadow: 0 0 14px rgba(251,191,36,0.45);overflow: hidden;display: flex;align-items: center;justify-content: center;}
+        #sniper-bot-widget .sb-title-wrap{min-width: 0;display: flex;align-items: center;gap: 8px;}
+        #sniper-bot-widget .sb-logo-icon{width: 40px;height: 40px;flex-shrink: 0;border-radius: 50%;border: 1.5px solid var(--sb-accent-gold);box-shadow: 0 0 12px rgba(255,204,0,0.5);overflow: hidden;display: flex;align-items: center;justify-content: center;}
         #sniper-bot-widget .sb-logo-icon img{width: 100%;height: 100%;object-fit: cover;}
-        #sniper-bot-widget .sb-title{font-size: 12px;font-weight: 800;letter-spacing: 0.4px;background: linear-gradient(90deg, #ffffff 0%, #00ff66 50%, #22d3ee 100%);-webkit-background-clip: text;-webkit-text-fill-color: transparent;}
-        #sniper-bot-widget .sb-time{font-size: 9px;color: var(--sb-secondary);margin-top: 1px;font-family: monospace;}
+        #sniper-bot-widget .sb-title{font-size: 11.5px;font-weight: 800;letter-spacing: 0.4px;background: linear-gradient(90deg, #ffffff 0%, #00ff66 45%, #00f0ff 80%, #ffcc00 100%);-webkit-background-clip: text;-webkit-text-fill-color: transparent;}
+        #sniper-bot-widget .sb-time{font-size: 8.5px;color: var(--sb-accent-cyan);margin-top: 1px;font-family: monospace;}
         #sniper-bot-widget .sb-controls{display: flex;gap: 5px;}
-        #sniper-bot-widget .sb-controls button{background: var(--sb-tone-8);border: 1px solid var(--sb-tone-9);color: var(--sb-foreground);border-radius: 4px;width: 24px;height: 24px;cursor: pointer;font-size: 12px;display: flex;align-items: center;justify-content: center;transition: all 0.2s;}
-        #sniper-bot-widget .sb-controls button:hover{border-color: var(--sb-primary);color: var(--sb-primary);box-shadow: 0 0 8px rgba(0,255,102,0.35);}
-        #sniper-bot-widget .sb-body{padding: 12px;}
-        #sniper-bot-widget .sb-status-bar{display: flex;justify-content: space-between;align-items: center;font-size: 10px;margin-bottom: 10px;font-weight: bold;}
+        #sniper-bot-widget .sb-controls button{background: var(--sb-tone-8);border: 1px solid var(--sb-tone-9);color: var(--sb-foreground);border-radius: 4px;width: 22px;height: 22px;cursor: pointer;font-size: 12px;display: flex;align-items: center;justify-content: center;transition: border-color 0.15s,color 0.15s;}
+        #sniper-bot-widget .sb-controls button:hover{border-color: var(--sb-primary);color: var(--sb-primary);}
+        #sniper-bot-widget .sb-body{padding: 10px;}
+        #sniper-bot-widget .sb-status-bar{display: flex;justify-content: space-between;align-items: center;font-size: 9.5px;margin-bottom: 8px;font-weight: bold;}
         #sniper-bot-widget .sb-online{color: var(--sb-primary);display: flex;align-items: center;gap: 4px;animation: skBotTextColorCycle 3s infinite ease-in-out;}
-        #sniper-bot-widget .sb-online::before{content: '●';font-size: 9px;color: var(--sb-primary);text-shadow: 0 0 8px var(--sb-primary);}
-        #sniper-bot-widget .sb-verified{background: linear-gradient(135deg, var(--sb-tone-11), #102a24);color: var(--sb-accent-gold);border: 1px solid rgba(251,191,36,0.45);box-shadow: 0 0 10px rgba(251,191,36,0.2);padding: 2px 8px;border-radius: 4px;font-size: 9px;}
-        #sniper-bot-widget .sb-modes{display: flex;gap: 8px;margin-bottom: 10px;}
-        #sniper-bot-widget .sb-mode-btn{flex: 1;background: var(--sb-tone-13);border: 1px solid var(--sb-tone-14);color: var(--sb-tone-15);padding: 8px;border-radius: 8px;font-size: 11px;font-weight: bold;text-align: center;cursor: pointer;transition: all 0.2s;}
-        #sniper-bot-widget .sb-mode-btn:hover{border-color: var(--sb-secondary);color: var(--sb-foreground);}
-        #sniper-bot-widget .sb-mode-btn.active{background: linear-gradient(135deg, var(--sb-tone-16), #0e2922);border-color: var(--sb-primary);color: var(--sb-primary);box-shadow: 0 0 14px rgba(0,255,102,0.3),inset 0 0 8px rgba(0,255,102,0.14);}
-        #sniper-bot-widget .sb-scanner{background: radial-gradient(circle at 50% 40%, #091624 0%, var(--sb-tone-17) 75%);border: 1px solid var(--sb-tone-18);border-radius: 10px;padding: 10px;text-align: center;margin-bottom: 10px;position: relative;height: 150px;overflow: hidden;display: flex;flex-direction: column;justify-content: space-between;background-image: linear-gradient(rgba(0,255,102,0.07) 1px,transparent 1px),linear-gradient(90deg,rgba(96,165,250,0.07) 1px,transparent 1px);background-size: 15px 15px;}
-        #sniper-bot-widget .sb-scanner-title{font-size: 9px;color: var(--sb-secondary);letter-spacing: 0.4px;text-align: left;font-weight: 700;z-index: 7;}
+        #sniper-bot-widget .sb-online::before{content: '●';font-size: 8.5px;color: var(--sb-primary);text-shadow: 0 0 8px var(--sb-primary);}
+        #sniper-bot-widget .sb-verified{background: linear-gradient(135deg, #0b2b1a, #182342);color: var(--sb-accent-gold);border: 1px solid rgba(255,204,0,0.55);box-shadow: 0 0 10px rgba(255,204,0,0.22);padding: 2px 7px;border-radius: 4px;font-size: 8.5px;}
+        #sniper-bot-widget .sb-modes{display: flex;gap: 7px;margin-bottom: 8px;}
+        #sniper-bot-widget .sb-mode-btn{flex: 1;background: var(--sb-tone-13);border: 1px solid var(--sb-tone-14);color: var(--sb-tone-15);padding: 7px 6px;border-radius: 7px;font-size: 10.5px;font-weight: bold;text-align: center;cursor: pointer;transition: border-color 0.15s,color 0.15s,background 0.15s;}
+        #sniper-bot-widget .sb-mode-btn:hover{border-color: var(--sb-accent-cyan);color: var(--sb-foreground);}
+        #sniper-bot-widget .sb-mode-btn.active{background: linear-gradient(135deg, #0b3320, #102a45);border-color: var(--sb-primary);color: var(--sb-primary);box-shadow: 0 0 14px rgba(0,255,102,0.34),inset 0 0 8px rgba(0,240,255,0.16);}
+        #sniper-bot-widget .sb-scanner{background: radial-gradient(circle at 50% 40%, #0b1d33 0%, var(--sb-tone-17) 78%);border: 1px solid #1d3554;border-radius: 9px;padding: 8px 9px;text-align: center;margin-bottom: 8px;position: relative;height: 132px;overflow: hidden;display: flex;flex-direction: column;justify-content: space-between;background-image: linear-gradient(rgba(0,255,102,0.08) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,0.08) 1px,transparent 1px);background-size: 14px 14px;}
+        #sniper-bot-widget .sb-scanner-title{font-size: 8.5px;color: var(--sb-accent-cyan);letter-spacing: 0.4px;text-align: left;font-weight: 700;z-index: 7;}
         #sniper-bot-widget .sb-display-area{display: flex;flex-direction: column;align-items: center;justify-content: center;flex-grow: 1;position: relative;width: 100%;}
         #sniper-bot-widget #sb-default-candles-view{display: block;width: 100%;}
-        #sniper-bot-widget .sb-next-candle{color: var(--sb-primary);font-size: 16px;font-weight: bold;animation: skBotTextColorCycle 2.4s infinite ease-in-out;margin-bottom: 12px;}
-        #sniper-bot-widget .sb-chart{display: flex;justify-content: center;align-items: center;gap: 9px;animation: skBotSmoothFloatChart 3s infinite ease-in-out;}
-        #sniper-bot-widget .sb-candle{width: 9px;border-radius: 2px;position: relative;}
+        #sniper-bot-widget .sb-next-candle{color: var(--sb-primary);font-size: 14.5px;font-weight: bold;animation: skBotTextColorCycle 2.4s infinite ease-in-out;margin-bottom: 10px;}
+        #sniper-bot-widget .sb-chart{display: flex;justify-content: center;align-items: center;gap: 8px;animation: skBotSmoothFloatChart 3s infinite ease-in-out;will-change: transform;}
+        #sniper-bot-widget .sb-candle{width: 8px;border-radius: 2px;position: relative;will-change: transform;}
         #sniper-bot-widget .sb-candle:nth-child(odd){animation: skBotPulseCandle 1.8s infinite ease-in-out;}
         #sniper-bot-widget .sb-candle:nth-child(even){animation: skBotPulseCandle 2.2s infinite ease-in-out 0.4s;}
         #sniper-bot-widget .sb-candle::before,.sb-candle::after{content: '';position: absolute;left: 50%;transform: translateX(-50%);width: 2px;}
-        #sniper-bot-widget .sb-candle.green{background: linear-gradient(180deg, #4dff91, var(--sb-primary));box-shadow: 0 0 8px rgba(0,255,102,0.45);height: 42px;}
-        #sniper-bot-widget .sb-candle.green::before{top: -7px;height: 7px;background: var(--sb-primary);}
-        #sniper-bot-widget .sb-candle.green::after{bottom: -7px;height: 7px;background: var(--sb-primary);}
-        #sniper-bot-widget .sb-candle.red{background: linear-gradient(180deg, #ff6b8b, var(--sb-down));box-shadow: 0 0 8px rgba(255,51,102,0.45);height: 36px;}
-        #sniper-bot-widget .sb-candle.red::before{top: -6px;height: 6px;background: var(--sb-down);}
-        #sniper-bot-widget .sb-candle.red::after{bottom: -6px;height: 6px;background: var(--sb-down);}
-        #sniper-bot-widget .sb-candle.active{background: linear-gradient(180deg, #80ffaa, var(--sb-primary), var(--sb-accent-cyan));height: 58px;width: 13px;box-shadow: 0 0 16px var(--sb-primary),0 0 26px rgba(34,211,238,0.5);animation: skBotPulseCandle 1.4s infinite ease-in-out;}
-        #sniper-bot-widget .sb-candle.active::before{top: -9px;height: 9px;background: var(--sb-primary);}
-        #sniper-bot-widget .sb-candle.active::after{bottom: -9px;height: 9px;background: var(--sb-primary);}
-        #sniper-bot-widget .sb-wave-container{display: none;width: 100%;height: 76px;position: relative;align-items: center;justify-content: center;}
-        #sniper-bot-widget .radar-ring{position: absolute;border: 1.5px solid rgba(0,255,102,0.5);border-radius: 50%;animation: skBotRadarPulse 2s infinite ease-in-out;pointer-events: none;}
-        #sniper-bot-widget .ring-1{width: 42px;height: 42px;animation-delay: 0s;}
-        #sniper-bot-widget .ring-2{width: 72px;height: 72px;animation-delay: 0.4s;border-color: rgba(34,211,238,0.4);}
-        #sniper-bot-widget .ring-3{width: 102px;height: 102px;animation-delay: 0.8s;border-color: rgba(168,85,247,0.4);}
-        #sniper-bot-widget .sb-wave-svg{width: 100%;height: 48px;position: relative;z-index: 2;}
-        #sniper-bot-widget .animated-path{stroke-dasharray: 180;animation: skBotInfinityWave 1.4s linear infinite;}
-        #sniper-bot-widget .sb-scan-bar{position: absolute;left: 5px;right: 5px;height: 3px;background: linear-gradient(90deg,transparent,var(--sb-primary),var(--sb-accent-cyan),var(--sb-down),transparent);box-shadow: 0 0 12px var(--sb-primary),0 0 22px rgba(34,211,238,0.75);display: none;animation: skBotScanBarMove 1.8s ease-in-out infinite;z-index: 6;}
-        #sniper-bot-widget .sb-analysing-text{display: none;font-size: 11px;color: var(--sb-primary);font-weight: bold;letter-spacing: 0.3px;margin-top: 2px;animation: skBotTextColorCycle 1.5s infinite ease-in-out;z-index: 7;}
-        #sniper-bot-widget .sb-single-candle-wrap{display: none;flex-direction: column;align-items: center;justify-content: center;height: 92px;position: relative;z-index: 5;}
-        #sniper-bot-widget .sb-big-candle{width: 20px;border-radius: 4px;position: relative;animation: skBotPulseCandle 1.3s infinite ease-in-out;}
+        #sniper-bot-widget .sb-candle.green{background: linear-gradient(180deg, #66ffaa, var(--sb-primary));box-shadow: 0 0 8px rgba(0,255,102,0.5);height: 36px;}
+        #sniper-bot-widget .sb-candle.green::before{top: -6px;height: 6px;background: var(--sb-primary);}
+        #sniper-bot-widget .sb-candle.green::after{bottom: -6px;height: 6px;background: var(--sb-primary);}
+        #sniper-bot-widget .sb-candle.red{background: linear-gradient(180deg, #ff6b95, var(--sb-down));box-shadow: 0 0 8px rgba(255,42,109,0.5);height: 31px;}
+        #sniper-bot-widget .sb-candle.red::before{top: -5px;height: 5px;background: var(--sb-down);}
+        #sniper-bot-widget .sb-candle.red::after{bottom: -5px;height: 5px;background: var(--sb-down);}
+        #sniper-bot-widget .sb-candle.active{background: linear-gradient(180deg, #99ffbb, var(--sb-primary), var(--sb-accent-cyan));height: 50px;width: 11px;box-shadow: 0 0 14px var(--sb-primary),0 0 24px rgba(0,240,255,0.55);animation: skBotPulseCandle 1.4s infinite ease-in-out;}
+        #sniper-bot-widget .sb-candle.active::before{top: -8px;height: 8px;background: var(--sb-primary);}
+        #sniper-bot-widget .sb-candle.active::after{bottom: -8px;height: 8px;background: var(--sb-primary);}
+        #sniper-bot-widget .sb-wave-container{display: none;width: 100%;height: 68px;position: relative;align-items: center;justify-content: center;}
+        #sniper-bot-widget .radar-ring{position: absolute;border: 1.5px solid rgba(0,255,102,0.6);border-radius: 50%;animation: skBotRadarPulse 1.8s infinite ease-out;pointer-events: none;will-change: transform,opacity;}
+        #sniper-bot-widget .ring-1{width: 38px;height: 38px;animation-delay: 0s;}
+        #sniper-bot-widget .ring-2{width: 66px;height: 66px;animation-delay: 0.45s;border-color: rgba(0,240,255,0.55);}
+        #sniper-bot-widget .ring-3{width: 94px;height: 94px;animation-delay: 0.9s;border-color: rgba(181,55,242,0.5);}
+        #sniper-bot-widget .sb-wave-svg{width: 100%;height: 44px;position: relative;z-index: 2;}
+        #sniper-bot-widget .animated-path{stroke-dasharray: 180;animation: skBotInfinityWave 1.3s linear infinite;}
+        #sniper-bot-widget .sb-scan-bar{position: absolute;top: 6px;left: 5px;right: 5px;height: 3px;background: linear-gradient(90deg,transparent,var(--sb-primary),var(--sb-accent-cyan),var(--sb-accent-purple),var(--sb-down),transparent);box-shadow: 0 0 12px var(--sb-primary),0 0 20px rgba(0,240,255,0.8);display: none;animation: skBotScanBarMove 1.6s ease-in-out infinite;z-index: 6;will-change: transform,opacity;}
+        #sniper-bot-widget .sb-analysing-text{display: none;font-size: 10.5px;color: var(--sb-primary);font-weight: bold;letter-spacing: 0.3px;margin-top: 2px;animation: skBotTextColorCycle 1.5s infinite ease-in-out;z-index: 7;}
+        #sniper-bot-widget .sb-single-candle-wrap{display: none;flex-direction: column;align-items: center;justify-content: center;height: 82px;position: relative;z-index: 5;}
+        #sniper-bot-widget .sb-big-candle{width: 18px;border-radius: 4px;position: relative;animation: skBotPulseCandle 1.3s infinite ease-in-out;will-change: transform;}
         #sniper-bot-widget .sb-big-candle::before,.sb-big-candle::after{content: '';position: absolute;left: 50%;transform: translateX(-50%);width: 3px;}
-        #sniper-bot-widget .sb-big-candle.green{background: linear-gradient(180deg, #80ffaa, var(--sb-primary));box-shadow: 0 0 18px var(--sb-primary),0 0 32px rgba(0,255,102,0.6);}
-        #sniper-bot-widget .sb-big-candle.green::before{top: -14px;height: 14px;background: var(--sb-primary);}
-        #sniper-bot-widget .sb-big-candle.green::after{bottom: -14px;height: 14px;background: var(--sb-primary);}
-        #sniper-bot-widget .sb-big-candle.red{background: linear-gradient(180deg, #ff7a98, var(--sb-down));box-shadow: 0 0 18px var(--sb-down),0 0 32px rgba(255,51,102,0.6);}
-        #sniper-bot-widget .sb-big-candle.red::before{top: -14px;height: 14px;background: var(--sb-down);}
-        #sniper-bot-widget .sb-big-candle.red::after{bottom: -14px;height: 14px;background: var(--sb-down);}
-        #sniper-bot-widget .sb-candle-label{font-size: 10px;color: var(--sb-tone-20);margin-top: 10px;letter-spacing: 0.6px;font-weight: bold;}
-        #sniper-bot-widget .sb-signal-box{background: linear-gradient(135deg, var(--sb-surface) 0%, #0f1b2b 100%);border: 1px solid var(--sb-tone-21);border-radius: 10px;padding: 10px;display: flex;justify-content: space-between;align-items: center;margin-bottom: 10px;box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);}
-        #sniper-bot-widget .sb-signal-left{display: flex;align-items: center;gap: 10px;}
-        #sniper-bot-widget .sb-icon-box{width: 30px;height: 30px;background: radial-gradient(circle, #182b42 0%, var(--sb-tone-22) 100%);border: 1px solid var(--sb-tone-23);border-radius: 6px;display: flex;align-items: center;justify-content: center;color: var(--sb-primary);font-size: 14px;box-shadow: 0 0 10px rgba(0,255,102,0.22);}
-        #sniper-bot-widget .sb-signal-text{font-size: 8px;color: var(--sb-tone-24);letter-spacing: 0.4px;}
-        #sniper-bot-widget .sb-signal-val{font-size: 15px;font-weight: bold;color: var(--sb-foreground);}
-        #sniper-bot-widget .sb-sub-text{font-size: 8px;color: var(--sb-tone-25);margin-top: 1px;}
-        #sniper-bot-widget .sb-timer-box{color: var(--sb-accent-cyan);font-family: monospace;font-size: 15px;font-weight: bold;letter-spacing: 0.5px;text-shadow: 0 0 8px rgba(34,211,238,0.35);}
-        #sniper-bot-widget .sb-btn-get{width: 100%;background: linear-gradient(90deg, var(--sb-tone-27) 0%, #154d32 50%, var(--sb-tone-28) 100%);border: 1px solid var(--sb-tone-29);color: var(--sb-primary);padding: 11px;border-radius: 8px;font-weight: bold;font-size: 13px;cursor: pointer;text-transform: uppercase;letter-spacing: 0.4px;box-shadow: 0 0 16px rgba(0,255,102,0.22),inset 0 1px 0 rgba(0,255,102,0.25);transition: all 0.2s;}
-        #sniper-bot-widget .sb-btn-get:hover{background: linear-gradient(90deg, #175436 0%, #1e6b46 50%, #14472e 100%);box-shadow: 0 0 22px rgba(0,255,102,0.42),inset 0 1px 0 rgba(0,255,102,0.35);transform: translateY(-1px);}
-        #sniper-bot-widget .sb-btn-get:disabled{opacity: 0.5;cursor: not-allowed;transform: none;box-shadow: none;}
-        #sniper-bot-widget .sb-footer{display: flex;justify-content: space-between;font-size: 8px;color: var(--sb-tone-31);margin-top: 8px;padding-top: 4px;border-top: 1px solid var(--sb-tone-32);}
+        #sniper-bot-widget .sb-big-candle.green{background: linear-gradient(180deg, #80ffaa, var(--sb-primary));box-shadow: 0 0 18px var(--sb-primary),0 0 30px rgba(0,255,102,0.65);}
+        #sniper-bot-widget .sb-big-candle.green::before{top: -12px;height: 12px;background: var(--sb-primary);}
+        #sniper-bot-widget .sb-big-candle.green::after{bottom: -12px;height: 12px;background: var(--sb-primary);}
+        #sniper-bot-widget .sb-big-candle.red{background: linear-gradient(180deg, #ff7a98, var(--sb-down));box-shadow: 0 0 18px var(--sb-down),0 0 30px rgba(255,42,109,0.65);}
+        #sniper-bot-widget .sb-big-candle.red::before{top: -12px;height: 12px;background: var(--sb-down);}
+        #sniper-bot-widget .sb-big-candle.red::after{bottom: -12px;height: 12px;background: var(--sb-down);}
+        #sniper-bot-widget .sb-candle-label{font-size: 9.5px;color: var(--sb-tone-20);margin-top: 8px;letter-spacing: 0.6px;font-weight: bold;}
+        #sniper-bot-widget .sb-signal-box{background: linear-gradient(135deg, #0c1829 0%, #112238 100%);border: 1px solid #213957;border-radius: 9px;padding: 8px 9px;display: flex;justify-content: space-between;align-items: center;margin-bottom: 8px;box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);}
+        #sniper-bot-widget .sb-signal-left{display: flex;align-items: center;gap: 8px;}
+        #sniper-bot-widget .sb-icon-box{width: 28px;height: 28px;background: radial-gradient(circle, #1c3352 0%, var(--sb-tone-22) 100%);border: 1px solid #2b4a70;border-radius: 6px;display: flex;align-items: center;justify-content: center;color: var(--sb-primary);font-size: 13px;box-shadow: 0 0 10px rgba(0,255,102,0.28);}
+        #sniper-bot-widget .sb-signal-text{font-size: 7.5px;color: var(--sb-tone-24);letter-spacing: 0.4px;}
+        #sniper-bot-widget .sb-signal-val{font-size: 14px;font-weight: bold;color: var(--sb-foreground);}
+        #sniper-bot-widget .sb-sub-text{font-size: 7.5px;color: var(--sb-tone-25);margin-top: 1px;}
+        #sniper-bot-widget .sb-timer-box{color: var(--sb-accent-cyan);font-family: monospace;font-size: 14px;font-weight: bold;letter-spacing: 0.5px;text-shadow: 0 0 8px rgba(0,240,255,0.4);}
+        #sniper-bot-widget .sb-btn-get{width: 100%;background: linear-gradient(90deg, #125230 0%, #196b40 50%, #10452b 100%);border: 1px solid #228f55;color: var(--sb-primary);padding: 10px;border-radius: 8px;font-weight: bold;font-size: 12.5px;cursor: pointer;text-transform: uppercase;letter-spacing: 0.5px;box-shadow: 0 0 18px rgba(0,255,102,0.28),inset 0 1px 0 rgba(0,255,102,0.3);transition: transform 0.15s,box-shadow 0.15s;}
+        #sniper-bot-widget .sb-btn-get:hover{box-shadow: 0 0 24px rgba(0,255,102,0.5),inset 0 1px 0 rgba(0,255,102,0.4);transform: translate3d(0,-1px,0);}
+        #sniper-bot-widget .sb-btn-get:disabled{opacity: 0.55;cursor: not-allowed;transform: none;box-shadow: none;}
+        #sniper-bot-widget .sb-footer{display: flex;justify-content: space-between;font-size: 7.5px;color: var(--sb-tone-31);margin-top: 7px;padding-top: 4px;border-top: 1px solid var(--sb-tone-32);}
     `;
     document.head.appendChild(style);
 
@@ -266,7 +250,7 @@ BOT_JS_CODE = r"""
             </div>
             <div class="sb-modes">
                 <div class="sb-mode-btn active" id="sb-mode-1m">1m Standard</div>
-                <div class="sb-mode-btn" id="sb-mode-5s">⚡ 8s Auto Mode</div>
+                <div class="sb-mode-btn" id="sb-mode-5s">⚡ 5s Auto Mode</div>
             </div>
             <div class="sb-scanner">
                 <div class="sb-scanner-title" id="sb-scan-header-text">AI SIGNAL SCANNER</div>
@@ -290,10 +274,10 @@ BOT_JS_CODE = r"""
                         <div class="radar-ring ring-2"></div>
                         <div class="radar-ring ring-3"></div>
                         <svg class="sb-wave-svg" viewBox="0 0 300 50">
-                            <path class="animated-path" d="M 10 25 C 80 -10, 150 60, 220 25 C 260 5, 290 25, 290 25" fill="none" stroke="var(--sb-secondary)" stroke-width="3"/>
+                            <path class="animated-path" d="M 10 25 C 80 -10, 150 60, 220 25 C 260 5, 290 25, 290 25" fill="none" stroke="var(--sb-accent-cyan)" stroke-width="3"/>
                             <path class="animated-path" d="M 10 25 C 80 60, 150 -10, 220 25 C 260 45, 290 25, 290 25" fill="none" stroke="var(--sb-primary)" stroke-width="3"/>
                             <circle cx="150" cy="25" r="4.5" fill="var(--sb-primary)"/>
-                            <circle cx="215" cy="25" r="4.5" fill="var(--sb-secondary)"/>
+                            <circle cx="215" cy="25" r="4.5" fill="var(--sb-accent-cyan)"/>
                         </svg>
                     </div>
                     <div class="sb-analysing-text" id="sb-analysing-text">Trend Analysing...</div>
@@ -320,7 +304,7 @@ BOT_JS_CODE = r"""
                 <span>${BOT_NAME}</span>
             </div>
         </div>
-        <div style="text-align:center;font-size:8px;color:var(--sb-tone-31);padding-bottom:6px;">Protected VIP Signal System.</div>
+        <div style="text-align:center;font-size:7.5px;color:var(--sb-tone-31);padding-bottom:5px;">Protected VIP Signal System.</div>
     `;
     document.body.appendChild(widget);
 
@@ -331,7 +315,7 @@ BOT_JS_CODE = r"""
         widget.classList.add('sb-opening');
         setTimeout(() => {
             widget.classList.remove('sb-opening');
-        }, 380);
+        }, 260);
     }
 
     function makeDraggable(el, handleEl) {
@@ -415,15 +399,6 @@ BOT_JS_CODE = r"""
         return "USD/BDT (OTC)";
     }
 
-    function detectOnScreenSignal() {
-        try {
-            const valText = (document.getElementById('sb-signal-val')?.innerText || '').trim().toUpperCase();
-            if (valText === 'UP' || valText === 'CALL') return true;
-            if (valText === 'DOWN' || valText === 'PUT') return false;
-        } catch (_) {}
-        return null;
-    }
-
     let isTradeExecuting = false;
     function executeQuotexTrade(isUp) {
         if (isTradeExecuting) return;
@@ -451,12 +426,11 @@ BOT_JS_CODE = r"""
         } catch (err) {
             console.error("Auto trade execution error: ", err);
         }
-        setTimeout(() => { isTradeExecuting = false; }, 1500);
+        setTimeout(() => { isTradeExecuting = false; }, 1200);
     }
 
     async function fetchRemoteSignal(mode) {
         const asset = detectPageAsset();
-        const detectedScreenSig = detectOnScreenSignal();
         try {
             const controller = new AbortController();
             const tid = setTimeout(() => controller.abort(), 1800);
@@ -473,23 +447,19 @@ BOT_JS_CODE = r"""
             }
         } catch (_) {}
 
-        if (detectedScreenSig !== null) return detectedScreenSig;
-        const slot = Math.floor(Date.now() / (mode === '5s' ? 8000 : 60000));
+        const slot = Math.floor(Date.now() / (mode === '5s' ? 5000 : 60000));
         return (slot % 2 === 0);
     }
 
     let currentMode = '1m';
     let isScanning = false;
     let activeTimer = null;
-    let autoLoopTimeout = null;
     let scanTimeout = null;
 
     function resetScan() {
         clearTimeout(scanTimeout);
-        clearTimeout(autoLoopTimeout);
         clearInterval(activeTimer);
         scanTimeout = null;
-        autoLoopTimeout = null;
         activeTimer = null;
         isScanning = false;
         document.getElementById('sb-default-candles-view').style.display = 'block';
@@ -502,10 +472,11 @@ BOT_JS_CODE = r"""
         document.getElementById('sb-signal-val').style.textShadow = 'none';
         document.getElementById('sb-icon-box').innerText = '⚡';
         document.getElementById('sb-icon-box').style.color = 'var(--sb-primary)';
-        document.getElementById('sb-icon-box').style.boxShadow = '0 0 10px rgba(0,255,102,0.22)';
+        document.getElementById('sb-icon-box').style.boxShadow = '0 0 10px rgba(0,255,102,0.28)';
         const button = document.getElementById('sb-get-btn');
         button.disabled = false;
         button.style.opacity = '1';
+        button.innerText = '⚡ GET SIGNAL';
     }
 
     const mode1mBtn = document.getElementById('sb-mode-1m');
@@ -528,15 +499,14 @@ BOT_JS_CODE = r"""
         currentMode = '5s';
         mode5sBtn.classList.add('active');
         mode1mBtn.classList.remove('active');
-        getBtn.innerText = '⚡ 8S AUTO RUNNING';
-        document.getElementById('sb-sub-msg').innerText = '⚡ 8s Auto Trade Mode Activated!';
-        if (!isScanning) runScanSequence();
+        getBtn.innerText = '⚡ GET SIGNAL';
+        document.getElementById('sb-sub-msg').innerText = '5s Auto Trade Mode (Click Get Signal).';
     };
 
     function runScanSequence() {
         if (isScanning) return;
         isScanning = true;
-        const isAutoMode = (currentMode === '5s');
+        const isAutoTradeMode = (currentMode === '5s');
         const defaultView = document.getElementById('sb-default-candles-view');
         const waveView = document.getElementById('sb-wave-view');
         const analysingText = document.getElementById('sb-analysing-text');
@@ -556,17 +526,17 @@ BOT_JS_CODE = r"""
         waveView.style.display = 'flex';
         analysingText.style.display = 'block';
         scanBar.style.display = 'block';
-        scanHeader.innerText = 'AI SIGNAL SCANNER (' + (isAutoMode ? '8S AUTO' : '1M MANUAL') + ')';
+        scanHeader.innerText = 'AI SIGNAL SCANNER (' + (isAutoTradeMode ? '5S AUTO TRADE' : '1M MANUAL') + ')';
         valEl.innerText = 'SCANNING';
         valEl.style.color = 'var(--sb-accent-cyan)';
-        valEl.style.textShadow = '0 0 10px rgba(34,211,238,0.65)';
+        valEl.style.textShadow = '0 0 10px rgba(0,240,255,0.65)';
         subMsg.innerText = 'Scanning live confluence...';
         arrowBox.innerText = '⚡';
         arrowBox.style.color = 'var(--sb-accent-cyan)';
-        arrowBox.style.boxShadow = '0 0 14px rgba(34,211,238,0.5)';
+        arrowBox.style.boxShadow = '0 0 14px rgba(0,240,255,0.5)';
 
         const signalPromise = fetchRemoteSignal(currentMode);
-        const scanDuration = isAutoMode ? 1800 : 3800;
+        const scanDuration = isAutoTradeMode ? 1600 : 3200;
 
         scanTimeout = setTimeout(async () => {
             scanTimeout = null;
@@ -578,31 +548,31 @@ BOT_JS_CODE = r"""
             const isUp = await signalPromise;
             valEl.innerText = isUp ? 'UP' : 'DOWN';
             valEl.style.color = isUp ? 'var(--sb-up)' : 'var(--sb-down)';
-            valEl.style.textShadow = isUp ? '0 0 12px rgba(0,255,102,0.75)' : '0 0 12px rgba(255,51,102,0.75)';
+            valEl.style.textShadow = isUp ? '0 0 12px rgba(0,255,102,0.75)' : '0 0 12px rgba(255,42,109,0.75)';
             arrowBox.innerText = isUp ? '↑' : '↓';
             arrowBox.style.color = isUp ? 'var(--sb-up)' : 'var(--sb-down)';
-            arrowBox.style.boxShadow = isUp ? '0 0 14px rgba(0,255,102,0.6)' : '0 0 14px rgba(255,51,102,0.6)';
+            arrowBox.style.boxShadow = isUp ? '0 0 14px rgba(0,255,102,0.6)' : '0 0 14px rgba(255,42,109,0.6)';
 
             const now = new Date();
             const targetTimeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
             subMsg.innerText = isUp
-                ? `Signal UP (${targetTimeStr})${isAutoMode ? ' • Auto Trade' : ' • Manual'}`
-                : `Signal DOWN (${targetTimeStr})${isAutoMode ? ' • Auto Trade' : ' • Manual'}`;
+                ? `Signal UP (${targetTimeStr})${isAutoTradeMode ? ' • Auto Trade' : ' • Manual'}`
+                : `Signal DOWN (${targetTimeStr})${isAutoTradeMode ? ' • Auto Trade' : ' • Manual'}`;
 
-            const candleHeight = isUp ? 64 : 58;
+            const candleHeight = isUp ? 56 : 50;
             targetCandle.className = isUp ? 'sb-big-candle green' : 'sb-big-candle red';
             targetCandle.style.height = candleHeight + 'px';
             targetCandleLabel.innerText = isUp ? 'NEXT CANDLE: UP' : 'NEXT CANDLE: DOWN';
             targetCandleLabel.style.color = isUp ? 'var(--sb-up)' : 'var(--sb-down)';
 
-            if (isAutoMode) {
+            if (isAutoTradeMode) {
                 executeQuotexTrade(isUp);
             }
 
-            let seconds = isAutoMode ? 8 : 60;
+            let seconds = isAutoTradeMode ? 5 : 60;
             const timerEl = document.getElementById('sb-timer');
             timerEl.style.color = 'var(--sb-primary)';
-            timerEl.innerText = isAutoMode ? '00:00:08' : '00:01:00';
+            timerEl.innerText = isAutoTradeMode ? '00:00:05' : '00:01:00';
 
             if (activeTimer) clearInterval(activeTimer);
             activeTimer = setInterval(() => {
@@ -622,20 +592,15 @@ BOT_JS_CODE = r"""
                     defaultView.style.display = 'block';
                     arrowBox.innerText = '⚡';
                     arrowBox.style.color = 'var(--sb-primary)';
-                    arrowBox.style.boxShadow = '0 0 10px rgba(0,255,102,0.22)';
+                    arrowBox.style.boxShadow = '0 0 10px rgba(0,255,102,0.28)';
                     isScanning = false;
 
-                    if (currentMode === '5s') {
-                        subMsg.innerText = '⚡ 8s cycle completed. Next scan starting...';
-                        autoLoopTimeout = setTimeout(() => {
-                            if (currentMode === '5s') runScanSequence();
-                        }, 400);
-                    } else {
-                        subMsg.innerText = '1m Standard Mode (Manual Trade Only).';
-                        getBtn.disabled = false;
-                        getBtn.style.opacity = '1';
-                        getBtn.innerText = '⚡ GET SIGNAL';
-                    }
+                    getBtn.disabled = false;
+                    getBtn.style.opacity = '1';
+                    getBtn.innerText = '⚡ GET SIGNAL';
+                    subMsg.innerText = isAutoTradeMode
+                        ? '5s Auto Trade Mode (Click Get Signal).'
+                        : '1m Standard Mode (Manual Trade Only).';
                 }
             }, 1000);
         }, scanDuration);
@@ -929,7 +894,7 @@ def get_signal():
     mode = request.args.get("mode", "1m")
     raw_asset = request.args.get("asset", "USD/BDT (OTC)")
     req_market_type = request.args.get("market_type", "")
-    slot_seconds = 8 if mode == "5s" else 60
+    slot_seconds = 5 if mode == "5s" else 60
     slot = int(time.time()) // slot_seconds
     try:
         resolved = AllMarketResolver.resolve_symbol_and_category(raw_asset, req_market_type)
