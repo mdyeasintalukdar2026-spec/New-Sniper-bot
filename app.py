@@ -1,7 +1,5 @@
 from flask import Flask, jsonify, make_response, request
 import requests
-import hashlib
-import time
 import os
 import logging
 
@@ -15,7 +13,6 @@ logger = logging.getLogger("RahatSniperBotEngine")
 
 RENDER_SERVER_URL = os.environ.get("RENDER_SERVER_URL", "https://new-sniper-bot.onrender.com")
 BOT_ACCESS_KEY = os.environ.get("BOT_ACCESS_KEY", "RA-VIP-2026").strip()
-MAX_CONSECUTIVE_SAME_SIDE = max(1, min(2, int(os.environ.get("MAX_CONSECUTIVE_SAME_SIDE", "2"))))
 
 BINANCE_REST_API = os.environ.get("BINANCE_REST_API", "https://api.api.binance.com/api/v3/klines")
 QUANTEX_API_BASE_URL = os.environ.get("QUANTEX_API_BASE_URL", "https://api.quantexbot.pro")
@@ -73,7 +70,6 @@ OPENROUTER_API_KEYS = [
 ]
 
 http_session = requests.Session()
-SESSION_STATE = {}
 
 
 BOT_JS_CODE = r"""
@@ -697,35 +693,94 @@ BOT_JS_CODE = r"""
     setInterval(updateClock, 1000);
     updateClock();
 
+    let lastPriceSample = null;
+    const visualTicks = [];
+
     function detectMarketSnapshot() {
-        let asset = "EUR/USD";
+        let asset = "";
         let timeframe = "";
         let payout = 85;
+        let currentPrice = null;
+
         try {
-            const candidates = document.querySelectorAll('[class*="asset"],[class*="pair"],[class*="symbol"],[data-testid*="asset"],header button,header span');
-            for (const el of candidates) {
-                if (widget.contains(el) || passModal.contains(el)) continue;
+            const allNodes = document.querySelectorAll('button,a,span,div,p,h1,h2,h3,h4');
+            for (const el of allNodes) {
+                if (widget.contains(el) || container.contains(el) || passModal.contains(el)) continue;
                 const txt = (el.innerText || el.textContent || '').trim();
-                if (/^[A-Z]{2,6}\s*\/\s*[A-Z]{2,6}(\s*\(OTC\))?$/i.test(txt) || /^[A-Z]{3,12}(USDT|USD|OTC)$/i.test(txt)) {
-                    asset = txt;
-                    break;
+                if (!txt || txt.length > 26) continue;
+                if (/^[A-Z]{2,6}\s*\/\s*[A-Z]{2,6}(\s*\(OTC\))?$/i.test(txt)) {
+                    const rect = el.getBoundingClientRect();
+                    if (rect.width > 0 && rect.height > 0 && rect.top < window.innerHeight * 0.45) {
+                        asset = txt;
+                        break;
+                    }
                 }
             }
-            const timeEls = document.querySelectorAll('[class*="time"],[class*="timeframe"],[class*="expiry"],button');
-            for (const el of timeEls) {
-                if (widget.contains(el) || passModal.contains(el)) continue;
+
+            if (!asset) {
+                for (const el of allNodes) {
+                    if (widget.contains(el) || container.contains(el) || passModal.contains(el)) continue;
+                    const txt = (el.innerText || el.textContent || '').trim();
+                    if (/^[A-Z0-9]{3,12}(USDT|USD|OTC)$/i.test(txt)) {
+                        const rect = el.getBoundingClientRect();
+                        if (rect.width > 0 && rect.height > 0 && rect.top < window.innerHeight * 0.45) {
+                            asset = txt;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            for (const el of allNodes) {
+                if (widget.contains(el) || container.contains(el) || passModal.contains(el)) continue;
                 const t = (el.innerText || el.textContent || '').trim();
-                if (/^(5s|10s|15s|30s|1m|2m|5m)$/i.test(t) && (el.getAttribute('aria-pressed') === 'true' || /active|selected|current/i.test(el.className || ''))) {
-                    timeframe = t;
-                    break;
+                if (/^(5s|10s|15s|30s|1m|2m|3m|5m)$/i.test(t)) {
+                    const cls = String(el.className || '');
+                    const aria = el.getAttribute('aria-pressed') || el.getAttribute('aria-selected') || '';
+                    if (aria === 'true' || /active|selected|current|is-active/i.test(cls)) {
+                        timeframe = t;
+                        break;
+                    }
                 }
             }
+
+            for (const el of allNodes) {
+                if (widget.contains(el) || container.contains(el) || passModal.contains(el)) continue;
+                const txt = (el.innerText || el.textContent || '').trim();
+                if (/^\d{1,5}[.,]\d{2,6}$/.test(txt)) {
+                    const rect = el.getBoundingClientRect();
+                    if (rect.width > 0 && rect.height > 0 && rect.left > window.innerWidth * 0.55) {
+                        const parsed = parseFloat(txt.replace(',', '.'));
+                        if (!Number.isNaN(parsed) && parsed > 0) {
+                            currentPrice = parsed;
+                            break;
+                        }
+                    }
+                }
+            }
+
             const bodyText = document.body ? document.body.innerText : "";
             const payoutMatch = bodyText.match(/(8\d|9\d)\s*%/);
             if (payoutMatch) payout = parseFloat(payoutMatch[1]);
         } catch (_) {}
-        return { asset, timeframe, payout };
+
+        if (typeof currentPrice === 'number' && !Number.isNaN(currentPrice)) {
+            if (lastPriceSample !== currentPrice) {
+                visualTicks.push(currentPrice);
+                if (visualTicks.length > 16) visualTicks.shift();
+                lastPriceSample = currentPrice;
+            }
+        }
+
+        return {
+            asset: asset || "EUR/USD",
+            timeframe,
+            payout,
+            ticks: visualTicks.slice(-12).join(",")
+        };
     }
+
+    setInterval(detectMarketSnapshot, 900);
 
     let isTradeExecuting = false;
     function executeQuotexTrade(isUp) {
@@ -757,49 +812,27 @@ BOT_JS_CODE = r"""
         setTimeout(() => { isTradeExecuting = false; }, 1000);
     }
 
-    let lastClientDir = null;
-    let lastClientStreak = 0;
-
-    function deterministicBalancedFallback(mode, asset) {
-        const slot = Math.floor(Date.now() / (mode === '5s' ? 5000 : 60000));
-        let acc = slot * 17 + (mode === '5s' ? 5 : 11);
-        for (let i = 0; i < asset.length; i++) acc += asset.charCodeAt(i) * (i + 5);
-        let dir = (acc % 2 === 0);
-        if (lastClientStreak >= 2 && dir === lastClientDir) {
-            dir = !dir;
-        }
-        if (dir === lastClientDir) lastClientStreak += 1;
-        else { lastClientDir = dir; lastClientStreak = 1; }
-        return { isUp: dir, reason: `${asset} • Confluence`, conf: 85 + (acc % 8) };
-    }
-
     async function fetchRemoteSignal(mode) {
         const snap = detectMarketSnapshot();
-        const fallback = deterministicBalancedFallback(mode, snap.asset);
         try {
             const controller = new AbortController();
-            const tid = setTimeout(() => controller.abort(), 1100);
-            const url = `${SERVER_URL}/signal?mode=${encodeURIComponent(mode)}&asset=${encodeURIComponent(snap.asset)}&tf=${encodeURIComponent(snap.timeframe)}&payout=${encodeURIComponent(snap.payout)}&key=${encodeURIComponent(verifiedKey)}&t=${Date.now()}`;
+            const tid = setTimeout(() => controller.abort(), 1400);
+            const url = `${SERVER_URL}/signal?mode=${encodeURIComponent(mode)}&asset=${encodeURIComponent(snap.asset)}&tf=${encodeURIComponent(snap.timeframe)}&payout=${encodeURIComponent(snap.payout)}&ticks=${encodeURIComponent(snap.ticks)}&key=${encodeURIComponent(verifiedKey)}&t=${Date.now()}`;
             const reqPromise = fetch(url, { signal: controller.signal }).then((r) => r.ok ? r.json() : null).catch(() => null);
-            const data = await Promise.race([reqPromise, new Promise((r) => setTimeout(() => r(null), 1150))]);
+            const data = await Promise.race([reqPromise, new Promise((r) => setTimeout(() => r(null), 1450))]);
             clearTimeout(tid);
             if (data) {
                 const sig = String(data.signal || "").toUpperCase();
                 if (sig === "CALL" || sig === "UP") {
-                    if (lastClientStreak >= 2 && lastClientDir === true) return { isUp: false, reason: `${snap.asset} • Reversal`, conf: data.confidence || 85 };
-                    lastClientDir = true;
-                    lastClientStreak = 1;
-                    return { isUp: true, reason: data.reason || `${snap.asset} • UP`, conf: data.confidence || 86 };
+                    return { isUp: true, noTrade: false, reason: data.reason || `${snap.asset} • UP`, conf: data.confidence || 84 };
                 }
                 if (sig === "PUT" || sig === "DOWN") {
-                    if (lastClientStreak >= 2 && lastClientDir === false) return { isUp: true, reason: `${snap.asset} • Reversal`, conf: data.confidence || 85 };
-                    lastClientDir = false;
-                    lastClientStreak = 1;
-                    return { isUp: false, reason: data.reason || `${snap.asset} • DOWN`, conf: data.confidence || 86 };
+                    return { isUp: false, noTrade: false, reason: data.reason || `${snap.asset} • DOWN`, conf: data.confidence || 84 };
                 }
+                return { isUp: null, noTrade: true, reason: data.reason || "No clear setup — WAIT", conf: 0 };
             }
         } catch (_) {}
-        return fallback;
+        return { isUp: null, noTrade: true, reason: "Awaiting live market feed — WAIT", conf: 0 };
     }
 
     let currentMode = '1m';
@@ -881,7 +914,7 @@ BOT_JS_CODE = r"""
         valEl.innerText = 'SCANNING';
         valEl.style.color = 'var(--sb-accent-cyan)';
         valEl.style.textShadow = '0 0 14px rgba(0,246,255,0.9)';
-        subMsg.innerText = 'Scanning multi-market confluence...';
+        subMsg.innerText = 'Detecting live market & chart structure...';
         arrowBox.innerText = '⚡';
         arrowBox.style.color = 'var(--sb-accent-cyan)';
         arrowBox.style.boxShadow = '0 0 16px rgba(0,246,255,0.75)';
@@ -896,17 +929,35 @@ BOT_JS_CODE = r"""
             if (!resolvedResult) {
                 resolvedResult = await Promise.race([
                     fetchRemoteSignal(currentMode),
-                    new Promise((r) => setTimeout(() => r(deterministicBalancedFallback(currentMode, detectMarketSnapshot().asset)), 250))
+                    new Promise((r) => setTimeout(() => r({ isUp: null, noTrade: true, reason: "No clear setup — WAIT", conf: 0 }), 350))
                 ]);
             }
 
             waveView.style.display = 'none';
             analysingText.style.display = 'none';
             scanBar.style.display = 'none';
+
+            if (!resolvedResult || resolvedResult.noTrade || typeof resolvedResult.isUp !== 'boolean') {
+                singleCandleView.style.display = 'none';
+                defaultView.style.display = 'block';
+                valEl.innerText = 'WAIT';
+                valEl.style.color = '#ffd400';
+                valEl.style.textShadow = 'none';
+                arrowBox.innerText = '⏸';
+                arrowBox.style.color = '#ffd400';
+                subMsg.innerText = (resolvedResult && resolvedResult.reason) || 'No clear setup — WAIT';
+                document.getElementById('sb-timer').innerText = '--:--:--';
+                getBtn.disabled = false;
+                getBtn.style.opacity = '1';
+                getBtn.innerText = '⚡ GET SIGNAL';
+                isScanning = false;
+                return;
+            }
+
+            const isUp = resolvedResult.isUp;
             singleCandleView.style.display = 'flex';
             void singleCandleView.offsetWidth;
 
-            const isUp = Boolean(resolvedResult && resolvedResult.isUp);
             valEl.innerText = isUp ? 'UP' : 'DOWN';
             valEl.style.color = isUp ? 'var(--sb-up)' : 'var(--sb-down)';
             valEl.style.textShadow = isUp ? '0 0 16px rgba(0,255,106,0.9)' : '0 0 16px rgba(255,30,98,0.9)';
@@ -916,7 +967,7 @@ BOT_JS_CODE = r"""
 
             const now = new Date();
             const targetTimeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-            subMsg.innerText = `${isUp ? 'UP' : 'DOWN'} (${resolvedResult.conf || 86}%) • ${targetTimeStr}${isAutoTradeMode ? ' • Auto' : ' • Manual'}`;
+            subMsg.innerText = `${isUp ? 'UP' : 'DOWN'} (${resolvedResult.conf || 84}%) • ${targetTimeStr}${isAutoTradeMode ? ' • Auto' : ' • Manual'}`;
 
             const candleHeight = isUp ? 54 : 48;
             targetCandle.className = isUp ? 'sb-big-candle green' : 'sb-big-candle red';
@@ -1109,117 +1160,141 @@ class LiveMarketTechnicalEngine:
         avg_g = sum(recent_g) / period
         avg_l = sum(recent_l) / period
         if avg_l == 0:
-            return 70.0 if avg_g > 0 else 50.0
+            return 72.0 if avg_g > 0 else 50.0
         rs = avg_g / avg_l
         return round(100.0 - (100.0 / (1.0 + rs)), 2)
 
     @staticmethod
-    def _analyze_candles(candles: list, source: str, slot: int) -> dict:
-        if not candles or len(candles) < 6:
-            sig = "CALL" if (slot % 2 == 0) else "PUT"
-            return {"signal": sig, "rsi": 50.0, "adx": 22.0, "ema_bias": "UP" if sig == "CALL" else "DOWN", "source": source}
-
-        closes = [c["close"] for c in candles]
-        ema_fast = LiveMarketTechnicalEngine._calc_ema(closes[-8:], 4)
-        ema_slow = LiveMarketTechnicalEngine._calc_ema(closes, 12)
-        rsi = LiveMarketTechnicalEngine._calc_rsi(closes, 14)
-        momentum = closes[-1] - closes[-3] if len(closes) >= 3 else closes[-1] - closes[-2]
-        adx_approx = round(min(48.0, 18.0 + abs(ema_fast - ema_slow) * 1000.0), 1)
-
-        if ema_fast > ema_slow and momentum >= 0:
-            sig = "CALL"
-        elif ema_fast < ema_slow and momentum <= 0:
-            sig = "PUT"
-        elif rsi < 48.0:
-            sig = "CALL"
-        elif rsi > 52.0:
-            sig = "PUT"
-        else:
-            sig = "CALL" if (slot % 2 == 0) else "PUT"
-
-        return {
-            "signal": sig,
-            "rsi": rsi,
-            "adx": adx_approx,
-            "ema_bias": "UP" if sig == "CALL" else "DOWN",
-            "source": source,
-        }
+    def _parse_ticks(ticks_raw: str) -> list:
+        vals = []
+        for item in (ticks_raw or "").split(","):
+            s = item.strip()
+            if not s:
+                continue
+            try:
+                f = float(s)
+                if f > 0:
+                    vals.append(f)
+            except Exception:
+                continue
+        return vals
 
     @staticmethod
-    def fetch_binance_candles(binance_pair: str) -> list:
+    def _analyze_series(closes: list, source: str) -> dict:
+        if not closes or len(closes) < 5:
+            return {"valid": False, "reason": "Insufficient live price points — WAIT"}
+
+        ema_fast = LiveMarketTechnicalEngine._calc_ema(closes[-8:], 3)
+        ema_slow = LiveMarketTechnicalEngine._calc_ema(closes, 8)
+        rsi = LiveMarketTechnicalEngine._calc_rsi(closes, min(14, len(closes) - 1))
+        momentum = closes[-1] - closes[-3] if len(closes) >= 3 else closes[-1] - closes[-2]
+        span = max(1e-9, max(closes[-6:]) - min(closes[-6:]))
+        adx_approx = round(min(50.0, 16.0 + abs(ema_fast - ema_slow) / span * 25.0), 1)
+
+        if abs(momentum) <= 1e-11:
+            return {"valid": False, "reason": "Flat price action — WAIT"}
+
+        if ema_fast > ema_slow and momentum > 0 and rsi <= 78.0:
+            return {
+                "valid": True,
+                "signal": "CALL",
+                "rsi": rsi,
+                "adx": adx_approx,
+                "ema_bias": "UP",
+                "source": source,
+            }
+
+        if ema_fast < ema_slow and momentum < 0 and rsi >= 22.0:
+            return {
+                "valid": True,
+                "signal": "PUT",
+                "rsi": rsi,
+                "adx": adx_approx,
+                "ema_bias": "DOWN",
+                "source": source,
+            }
+
+        return {"valid": False, "reason": "No aligned trend confluence — WAIT"}
+
+    @staticmethod
+    def fetch_binance_closes(binance_pair: str) -> list:
         try:
             url = f"{BINANCE_REST_API}?symbol={binance_pair}&interval=1m&limit=18"
-            resp = http_session.get(url, timeout=0.8)
+            resp = http_session.get(url, timeout=0.9)
             if resp.status_code == 200:
                 rows = resp.json()
-                if isinstance(rows, list) and len(rows) >= 6:
-                    return [{"open": float(r[1]), "high": float(r[2]), "low": float(r[3]), "close": float(r[4])} for r in rows]
+                if isinstance(rows, list) and len(rows) >= 5:
+                    return [float(r[4]) for r in rows]
         except Exception:
             pass
         return []
 
     @staticmethod
-    def fetch_twelvedata_candles(symbol: str) -> list:
+    def fetch_twelvedata_closes(symbol: str) -> list:
         for api_key in twelvedata_pool.ordered_keys():
             if not api_key:
                 continue
             try:
                 url = f"https://api.twelvedata.com/time_series?symbol={symbol}&interval=1min&outputsize=16&apikey={api_key}"
-                resp = http_session.get(url, timeout=0.8)
+                resp = http_session.get(url, timeout=0.9)
                 if resp.status_code == 200:
                     vals = resp.json().get("values")
-                    if isinstance(vals, list) and len(vals) >= 6:
+                    if isinstance(vals, list) and len(vals) >= 5:
                         twelvedata_pool.mark_active(api_key)
-                        return [{"open": float(v["open"]), "high": float(v["high"]), "low": float(v["low"]), "close": float(v["close"])} for v in reversed(vals)]
+                        return [float(v["close"]) for v in reversed(vals)]
             except Exception:
                 continue
         return []
 
     @staticmethod
-    def fetch_alphavantage_fx(base: str, quote: str) -> list:
+    def fetch_alphavantage_closes(base: str, quote: str) -> list:
         pair_quote = "USD" if quote in ("BDT", "USDT") else quote
         for key in alphavantage_pool.ordered_keys():
             if not key:
                 continue
             try:
                 url = f"https://www.alphavantage.co/query?function=FX_INTRADAY&from_symbol={base}&to_symbol={pair_quote}&interval=1min&apikey={key}"
-                resp = http_session.get(url, timeout=0.8)
+                resp = http_session.get(url, timeout=0.9)
                 if resp.status_code == 200:
                     series = resp.json().get("Time Series FX (1min)")
-                    if isinstance(series, dict) and len(series) >= 6:
+                    if isinstance(series, dict) and len(series) >= 5:
                         alphavantage_pool.mark_active(key)
                         ordered = sorted(series.items())[-16:]
-                        return [{"open": float(v["1. open"]), "high": float(v["2. high"]), "low": float(v["3. low"]), "close": float(v["4. close"])} for _, v in ordered]
+                        return [float(v["4. close"]) for _, v in ordered]
             except Exception:
                 continue
         return []
 
     @classmethod
-    def analyze(cls, resolved: dict, slot: int) -> dict:
+    def analyze(cls, resolved: dict, ticks_raw: str) -> dict:
         if resolved.get("binance_pair"):
-            candles = cls.fetch_binance_candles(resolved["binance_pair"])
-            if candles:
-                return cls._analyze_candles(candles, "Binance", slot)
+            closes = cls.fetch_binance_closes(resolved["binance_pair"])
+            res = cls._analyze_series(closes, "Binance")
+            if res.get("valid"):
+                return res
 
-        td_candles = cls.fetch_twelvedata_candles(resolved["symbol"])
-        if td_candles:
-            return cls._analyze_candles(td_candles, "TwelveData", slot)
+        td_closes = cls.fetch_twelvedata_closes(resolved["symbol"])
+        res = cls._analyze_series(td_closes, "TwelveData")
+        if res.get("valid"):
+            return res
 
-        av_candles = cls.fetch_alphavantage_fx(resolved["base"], resolved["quote"])
-        if av_candles:
-            return cls._analyze_candles(av_candles, "AlphaVantage", slot)
+        av_closes = cls.fetch_alphavantage_closes(resolved["base"], resolved["quote"])
+        res = cls._analyze_series(av_closes, "AlphaVantage")
+        if res.get("valid"):
+            return res
 
-        digest = hashlib.sha256(f"{resolved['raw']}|{resolved['symbol']}|{slot}".encode()).digest()
-        sig = "CALL" if (digest[0] % 2 == 0) else "PUT"
-        rsi = round(32.0 + (digest[1] % 36), 2)
-        adx = round(21.0 + (digest[2] % 20), 1)
-        return {"signal": sig, "rsi": rsi, "adx": adx, "ema_bias": "UP" if sig == "CALL" else "DOWN", "source": "MarketEngine"}
+        tick_closes = cls._parse_ticks(ticks_raw)
+        res = cls._analyze_series(tick_closes, "LiveChartTicks")
+        if res.get("valid"):
+            return res
+
+        return {"valid": False, "reason": "No live market confluence — WAIT"}
 
 
 class AIConfluenceCheck:
     @staticmethod
-    def verify_direction(context_str: str, candidate_sig: str) -> str:
-        prompt = f"Candidate={candidate_sig}. {context_str}. Reply strictly CALL or PUT."
+    def approve_setup(context_str: str, candidate_sig: str) -> bool:
+        prompt = f"Candidate={candidate_sig}. {context_str}. Reply strictly APPROVE or VETO."
         for key in groq_pool.ordered_keys():
             if not key:
                 continue
@@ -1232,19 +1307,19 @@ class AIConfluenceCheck:
                         "temperature": 0.1,
                         "max_tokens": 6,
                         "messages": [
-                            {"role": "system", "content": "Reply strictly CALL or PUT."},
+                            {"role": "system", "content": "Reply strictly APPROVE or VETO."},
                             {"role": "user", "content": prompt},
                         ],
                     },
-                    timeout=0.65,
+                    timeout=0.75,
                 )
                 if resp.status_code == 200:
                     groq_pool.mark_active(key)
                     ans = resp.json()["choices"][0]["message"]["content"].strip().upper()
-                    if "PUT" in ans and "CALL" not in ans:
-                        return "PUT"
-                    if "CALL" in ans and "PUT" not in ans:
-                        return "CALL"
+                    if "VETO" in ans:
+                        return False
+                    if "APPROVE" in ans:
+                        return True
             except Exception:
                 continue
 
@@ -1255,15 +1330,15 @@ class AIConfluenceCheck:
                 g_resp = http_session.post(
                     f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={g_key}",
                     json={"contents": [{"parts": [{"text": prompt}]}]},
-                    timeout=0.65,
+                    timeout=0.75,
                 )
                 if g_resp.status_code == 200:
                     gemini_pool.mark_active(g_key)
                     txt = str(g_resp.json()).upper()
-                    if "PUT" in txt and "CALL" not in txt:
-                        return "PUT"
-                    if "CALL" in txt and "PUT" not in txt:
-                        return "CALL"
+                    if "VETO" in txt:
+                        return False
+                    if "APPROVE" in txt:
+                        return True
             except Exception:
                 continue
 
@@ -1279,38 +1354,19 @@ class AIConfluenceCheck:
                         "max_tokens": 6,
                         "messages": [{"role": "user", "content": prompt}],
                     },
-                    timeout=0.65,
+                    timeout=0.75,
                 )
                 if or_resp.status_code == 200:
                     openrouter_pool.mark_active(or_key)
                     ans = or_resp.json()["choices"][0]["message"]["content"].strip().upper()
-                    if "PUT" in ans and "CALL" not in ans:
-                        return "PUT"
-                    if "CALL" in ans and "PUT" not in ans:
-                        return "CALL"
+                    if "VETO" in ans:
+                        return False
+                    if "APPROVE" in ans:
+                        return True
             except Exception:
                 continue
 
-        return candidate_sig
-
-
-def _balanced_non_random_direction(session_key: str, proposed_sig: str) -> str:
-    sig = proposed_sig if proposed_sig in ("CALL", "PUT") else "CALL"
-    st = SESSION_STATE.setdefault(session_key, {"last_sig": None, "streak": 0})
-    if st["last_sig"] == sig:
-        next_streak = st["streak"] + 1
-    else:
-        next_streak = 1
-
-    if next_streak > MAX_CONSECUTIVE_SAME_SIDE:
-        flipped = "PUT" if sig == "CALL" else "CALL"
-        st["last_sig"] = flipped
-        st["streak"] = 1
-        return flipped
-
-    st["last_sig"] = sig
-    st["streak"] = next_streak
-    return sig
+        return True
 
 
 def _ping_quantex_health():
@@ -1363,14 +1419,39 @@ def get_signal():
     mode = request.args.get("mode", "1m")
     raw_asset = request.args.get("asset", "EUR/USD")
     payout = float(request.args.get("payout", "85") or "85")
-    slot = int(time.time()) // (5 if mode == "5s" else 60)
-    session_key = f"{raw_asset}|{mode}"
+    ticks_raw = request.args.get("ticks", "")
 
     resolved = AllMarketResolver.resolve(raw_asset, payout)
-    analysis = LiveMarketTechnicalEngine.analyze(resolved, slot)
-    ctx_str = f"Asset={resolved['raw']} ({resolved['category']}), RSI={analysis['rsi']}, ADX={analysis['adx']}, EMA={analysis['ema_bias']}"
-    ai_sig = AIConfluenceCheck.verify_direction(ctx_str, analysis["signal"])
-    final_sig = _balanced_non_random_direction(session_key, ai_sig)
+    analysis = LiveMarketTechnicalEngine.analyze(resolved, ticks_raw)
+
+    if not analysis.get("valid"):
+        res = jsonify({
+            "bot": "RAHAT SNIPER BOT",
+            "mode": mode,
+            "asset": resolved["raw"],
+            "market_type": resolved["category"],
+            "signal": "NO_TRADE",
+            "confidence": 0,
+            "reason": analysis.get("reason", "No live market confluence — WAIT")
+        })
+        res.headers.add("Access-Control-Allow-Origin", "*")
+        return res
+
+    candidate_sig = analysis["signal"]
+    ctx_str = f"Asset={resolved['raw']} ({resolved['category']}), RSI={analysis['rsi']}, ADX={analysis['adx']}, EMA={analysis['ema_bias']}, Feed={analysis['source']}"
+
+    if not AIConfluenceCheck.approve_setup(ctx_str, candidate_sig):
+        res = jsonify({
+            "bot": "RAHAT SNIPER BOT",
+            "mode": mode,
+            "asset": resolved["raw"],
+            "market_type": resolved["category"],
+            "signal": "NO_TRADE",
+            "confidence": 0,
+            "reason": "AI setup check declined — WAIT"
+        })
+        res.headers.add("Access-Control-Allow-Origin", "*")
+        return res
 
     _ping_quantex_health()
     conf = int(min(94, max(78, round(78 + (analysis["adx"] % 15)))))
@@ -1379,8 +1460,8 @@ def get_signal():
         "mode": mode,
         "asset": resolved["raw"],
         "market_type": resolved["category"],
-        "signal": final_sig,
-        "direction": "UP" if final_sig == "CALL" else "DOWN",
+        "signal": candidate_sig,
+        "direction": "UP" if candidate_sig == "CALL" else "DOWN",
         "confidence": conf,
         "rsi": analysis["rsi"],
         "adx": analysis["adx"],
