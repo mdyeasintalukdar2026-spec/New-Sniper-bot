@@ -16,7 +16,7 @@ logger = logging.getLogger("RahatSniperBotEngine")
 
 RENDER_SERVER_URL = os.environ.get("RENDER_SERVER_URL", "https://new-sniper-bot.onrender.com")
 BOT_ACCESS_KEY = os.environ.get("BOT_ACCESS_KEY", "RA-VIP-2026").strip()
-MIN_CONFLUENCE_SCORE = float(os.environ.get("MIN_CONFLUENCE_SCORE", "72.0"))
+MIN_CONFLUENCE_SCORE = float(os.environ.get("MIN_CONFLUENCE_SCORE", "74.0"))
 TIMEZONE_OFFSET = float(os.environ.get("QX_TZ", "6"))
 MIN_PAYOUT_FLOOR = float(os.environ.get("MIN_PAYOUT_FLOOR", "80.0"))
 MAX_SAME_SIDE = int(os.environ.get("MAX_CONSECUTIVE_SAME_SIDE", "2"))
@@ -897,7 +897,6 @@ BOT_JS_CODE = r"""
     }
 
     function deterministicFallbackDirection(snap, mode) {
-        const now = new Date();
         const tfSec = parseTimeframeSeconds(snap.timeframe) || (mode === '5s' ? 5 : 60);
         const bucket = Math.floor(Date.now() / 1000 / tfSec);
         const seedStr = `${snap.asset}|${snap.timeframe || mode}|${mode}|${bucket}`;
@@ -1401,7 +1400,6 @@ class LiveMarketTechnicalEngine:
         bull_pts = 0.0
         bear_pts = 0.0
 
-        # SMC & Rejection Wick / Engulfing confluence
         if lower_wick > last_body * 1.2 and last["close"] >= last["open"]:
             bull_pts += 2.4
         if upper_wick > last_body * 1.2 and last["close"] <= last["open"]:
@@ -1412,13 +1410,11 @@ class LiveMarketTechnicalEngine:
             else:
                 bear_pts += 1.0
 
-        # EMA Trend & Slope
         if ema_fast > ema_slow:
             bull_pts += 1.8
         elif ema_fast < ema_slow:
             bear_pts += 1.8
 
-        # MACD & Momentum
         if momentum > 0:
             bull_pts += 1.6
         elif momentum < 0:
@@ -1428,7 +1424,6 @@ class LiveMarketTechnicalEngine:
         elif macd_hist < 0:
             bear_pts += 0.9
 
-        # Candle structure & RSI exhaustion guard
         if last["close"] > prev["close"]:
             bull_pts += 1.2
         elif last["close"] < prev["close"]:
@@ -1443,7 +1438,6 @@ class LiveMarketTechnicalEngine:
         elif rsi < 48.0:
             bear_pts += 0.6
 
-        # OTC streak exhaustion filter (prevents chasing extended same-color streaks)
         if is_otc and same_color_streak >= 6:
             if last_dir == 1:
                 bear_pts += 2.5
@@ -1749,12 +1743,12 @@ def _ping_quantex_health():
 
 @app.route("/")
 def home():
-    return f"RAHAT SNIPER BOT AI Engine Running Successfully on {RENDER_SERVER_URL}"
+    return "BOT ACTIVE", 200, {"Content-Type": "text/plain; charset=utf-8"}
 
 
 @app.route("/ping")
 def ping():
-    return "OK", 200
+    return "ACTIVE", 200, {"Content-Type": "text/plain; charset=utf-8"}
 
 
 @app.route("/verify", methods=["POST", "OPTIONS"])
@@ -1795,7 +1789,7 @@ def get_signal():
     ema_bias = analysis.get("ema_bias", "UP" if candidate_sig == "CALL" else "DOWN")
     source_name = analysis.get("source", resolved["category"])
 
-    score = 72.0
+    score = 74.0
     if adx >= 20.0:
         score += 10.0
     if (candidate_sig == "CALL" and rsi <= 70.0) or (candidate_sig == "PUT" and rsi >= 30.0):
@@ -1833,6 +1827,12 @@ def get_signal():
 @app.route("/bot.js")
 @app.route("/bookmarklet.js")
 def bot_script():
+    # Browser/script loads via <script> tag; direct browser view stays clean without data/UI
+    accept_header = (request.headers.get("Accept") or "").lower()
+    sec_fetch_dest = (request.headers.get("Sec-Fetch-Dest") or "").lower()
+    if sec_fetch_dest == "document" or ("text/html" in accept_header and "application/javascript" not in accept_header and "*/*" not in accept_header):
+        return "BOT ACTIVE", 200, {"Content-Type": "text/plain; charset=utf-8"}
+
     resp = make_response(BOT_JS_CODE)
     resp.headers["Content-Type"] = "application/javascript; charset=utf-8"
     resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
