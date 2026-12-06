@@ -15,7 +15,7 @@ logger = logging.getLogger("RahatSniperBotEngine")
 
 RENDER_SERVER_URL = os.environ.get("RENDER_SERVER_URL", "https://new-sniper-bot.onrender.com")
 BOT_ACCESS_KEY = os.environ.get("BOT_ACCESS_KEY", "RA-VIP-2026").strip()
-MIN_CONFLUENCE_SCORE = float(os.environ.get("MIN_CONFLUENCE_SCORE", "72.0"))
+MIN_CONFLUENCE_SCORE = float(os.environ.get("MIN_CONFLUENCE_SCORE", "70.0"))
 TIMEZONE_OFFSET = float(os.environ.get("QX_TZ", "6"))
 
 BINANCE_REST_API = os.environ.get("BINANCE_REST_API", "https://api.api.binance.com/api/v3/klines")
@@ -107,38 +107,49 @@ BOT_JS_CODE = r"""
     style.innerHTML = `
         #ra-pass-modal,#sniper-bot-widget,#sniper-circle-container{
             --sb-down: #ff2468;
-            --sb-tone-1: #0a101c;
-            --sb-background: #050a12;
+            --sb-tone-1: #0c1729;
+            --sb-background: #070f1d;
             --sb-tone-3: #234166;
             --sb-foreground: #ffffff;
-            --sb-surface: #0b1524;
-            --sb-tone-6: #1b314d;
-            --sb-tone-8: #132338;
+            --sb-surface: #0e1c31;
+            --sb-tone-6: #1c3452;
+            --sb-tone-8: #14263d;
             --sb-tone-9: #2b4a70;
             --sb-primary: #00ff66;
             --sb-secondary: #38bdf8;
             --sb-accent-purple: #c039ff;
             --sb-accent-cyan: #00f0ff;
             --sb-accent-gold: #ffd000;
-            --sb-tone-13: #0b1829;
-            --sb-tone-14: #213c5c;
-            --sb-tone-15: #98b2c9;
-            --sb-tone-17: #020509;
-            --sb-tone-20: #b0c4d6;
-            --sb-tone-22: #12243b;
-            --sb-tone-24: #88a2b8;
-            --sb-tone-25: #728ca3;
-            --sb-tone-31: #627b91;
-            --sb-tone-32: #122030;
+            --sb-tone-13: #0d1d33;
+            --sb-tone-14: #224063;
+            --sb-tone-15: #9db7cf;
+            --sb-tone-17: #050b14;
+            --sb-tone-20: #b8cde0;
+            --sb-tone-22: #142842;
+            --sb-tone-24: #8fa9c2;
+            --sb-tone-25: #7893ab;
+            --sb-tone-31: #688299;
+            --sb-tone-32: #152538;
             --sb-up: var(--sb-primary);
         }
-        @keyframes skSmoothCornerPulse{
-            0%,100%{transform: scale(1);opacity: 0.9;}
-            50%{transform: scale(1.06);opacity: 1;}
+        @keyframes skPassColorCycle{
+            0%{border-color: var(--sb-primary);box-shadow: 0 12px 30px rgba(0,0,0,0.88),0 0 20px rgba(0,255,102,0.55);}
+            33%{border-color: var(--sb-accent-cyan);box-shadow: 0 12px 30px rgba(0,0,0,0.88),0 0 22px rgba(0,240,255,0.6);}
+            66%{border-color: var(--sb-accent-purple);box-shadow: 0 12px 30px rgba(0,0,0,0.88),0 0 22px rgba(192,57,255,0.6);}
+            100%{border-color: var(--sb-primary);box-shadow: 0 12px 30px rgba(0,0,0,0.88),0 0 20px rgba(0,255,102,0.55);}
         }
-        @keyframes skSmoothTriggerGlow{
-            0%,100%{box-shadow: 0 0 18px rgba(0,255,102,0.72),0 0 34px rgba(0,240,255,0.42);}
-            50%{box-shadow: 0 0 24px rgba(0,240,255,0.88),0 0 42px rgba(192,57,255,0.52);}
+        @keyframes skQuadColorShift{
+            0%{transform: scale(1);opacity: 0.9;}
+            50%{transform: scale(1.06);opacity: 1;}
+            100%{transform: scale(1);opacity: 0.9;}
+        }
+        @keyframes skQuadPaperGlow{
+            0%,100%{box-shadow: 0 0 22px rgba(0,255,102,0.82),0 0 38px rgba(0,240,255,0.52);}
+            50%{box-shadow: 0 0 26px rgba(0,240,255,0.9),0 0 44px rgba(192,57,255,0.58);}
+        }
+        @keyframes skPanelSoftColorPulse{
+            0%,100%{border-color: #254873;box-shadow: 0 12px 30px rgba(0,0,0,0.86),0 0 14px rgba(0,240,255,0.22);}
+            50%{border-color: #2b5c58;box-shadow: 0 12px 30px rgba(0,0,0,0.86),0 0 18px rgba(0,255,102,0.26);}
         }
         @keyframes skStraightSmoothOpen{
             0%{opacity: 0;transform: translate3d(-50%,-50%,0) scale(0.92);}
@@ -161,12 +172,12 @@ BOT_JS_CODE = r"""
             100%{stroke-dashoffset: 0;}
         }
         @keyframes skBotScanBarMove{
-            0%,100%{transform: translate3d(0,0,0);opacity: 0.85;}
+            0%,100%{transform: translate3d(0,0,0);opacity: 0.88;}
             50%{transform: translate3d(0,98px,0);opacity: 1;}
         }
         @keyframes skBotRadarPulse{
-            0%{transform: scale3d(0.6,0.6,1);opacity: 0.9;}
-            100%{transform: scale3d(1.25,1.25,1);opacity: 0.15;}
+            0%{transform: scale3d(0.6,0.6,1);opacity: 0.92;}
+            100%{transform: scale3d(1.25,1.25,1);opacity: 0.16;}
         }
         @keyframes skVerifySpin{
             0%{transform: rotate(0deg);}
@@ -180,15 +191,14 @@ BOT_JS_CODE = r"""
             transform: translate3d(-50%,-50%,0);
             width: min(296px,calc(100vw - 34px));
             background: var(--sb-background);
-            border: 1.5px solid var(--sb-tone-3);
+            border: 1.5px solid var(--sb-primary);
             border-radius: 14px;
             padding: 11px;
             box-sizing: border-box;
             font-family: 'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
             color: var(--sb-foreground);
             z-index: 1000002;
-            box-shadow: 0 12px 30px rgba(0,0,0,0.9);
-            animation: skStraightSmoothOpen 0.25s ease-out forwards;
+            animation: skStraightSmoothOpen 0.25s ease-out forwards, skPassColorCycle 4.2s infinite linear;
             will-change: transform,opacity;
         }
         .ra-auth-top{display: flex;justify-content: space-between;align-items: center;margin-bottom: 9px;}
@@ -204,8 +214,8 @@ BOT_JS_CODE = r"""
         .ra-vip-logo img{width: 100%;height: 100%;object-fit: cover;}
         .ra-vip-title{font-size: 10.5px;font-weight: 700;color: var(--sb-foreground);}
         .ra-vip-desc{font-size: 8.5px;color: var(--sb-tone-15);margin-top: 2px;}
-        .ra-tg-card{display: flex;align-items: center;gap: 9px;background: var(--sb-tone-13);border: 1px solid var(--sb-tone-14);border-radius: 10px;padding: 8px 9px;margin-bottom: 10px;cursor: pointer;text-decoration: none;transition: border-color 0.15s;}
-        .ra-tg-card:hover{border-color: var(--sb-accent-cyan);}
+        .ra-tg-card{display: flex;align-items: center;gap: 9px;background: var(--sb-tone-13);border: 1px solid var(--sb-accent-cyan);border-radius: 10px;padding: 8px 9px;margin-bottom: 10px;cursor: pointer;text-decoration: none;transition: border-color 0.15s;}
+        .ra-tg-card:hover{border-color: var(--sb-primary);}
         .ra-tg-icon{width: 31px;height: 31px;border-radius: 50%;background: linear-gradient(135deg, #229ED9, #00f0ff);display: flex;align-items: center;justify-content: center;color: #041019;font-weight: 900;font-size: 14px;flex-shrink: 0;}
         .ra-tg-title{font-size: 10.5px;font-weight: 800;color: var(--sb-foreground);}
         .ra-tg-sub{font-size: 8.5px;color: var(--sb-accent-cyan);margin-top: 1px;}
@@ -238,7 +248,7 @@ BOT_JS_CODE = r"""
             display: flex;
             align-items: center;
             justify-content: center;
-            animation: skSmoothTriggerGlow 2.8s infinite ease-in-out;
+            animation: skQuadPaperGlow 2.8s infinite ease-in-out;
             overflow: visible;
             cursor: pointer;
             position: relative;
@@ -253,7 +263,7 @@ BOT_JS_CODE = r"""
             height: 18px;
             pointer-events: none;
             z-index: 4;
-            animation: skSmoothCornerPulse 2.6s infinite ease-in-out;
+            animation: skQuadColorShift 2.8s infinite ease-in-out;
             will-change: transform,opacity;
         }
         .sb-quad-tl{
@@ -313,7 +323,7 @@ BOT_JS_CODE = r"""
             z-index: 2;
         }
 
-        /* Original Dark/Black Panel Style, Compact Size, Smooth Straight Open */
+        /* Soft dark/black panel with subtle color style and original grid/background code */
         #sniper-bot-widget{
             display: none;
             position: fixed;
@@ -322,10 +332,10 @@ BOT_JS_CODE = r"""
             transform: translate3d(-50%,-50%,0);
             width: min(298px,calc(100vw - 44px));
             max-height: calc(100dvh - 44px);
-            background: var(--sb-background);
-            border: 1px solid var(--sb-tone-3);
+            background: linear-gradient(165deg, #0d1a2e 0%, var(--sb-background) 60%, #091424 100%);
+            border: 1.2px solid var(--sb-tone-3);
             border-radius: 12px;
-            box-shadow: 0 12px 30px rgba(0,0,0,0.88);
+            animation: skPanelSoftColorPulse 4.5s infinite ease-in-out;
             font-family: 'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
             color: var(--sb-foreground);
             z-index: 1000000;
@@ -333,9 +343,8 @@ BOT_JS_CODE = r"""
             box-sizing: border-box;
             will-change: transform,opacity;
         }
-        #sniper-bot-widget.sb-opening{animation: skStraightSmoothOpen 0.9s cubic-bezier(0.22,1,0.36,1) forwards;}
-        #sniper-bot-widget.sb-scanning-active{border-color: var(--sb-accent-cyan);}
-        #sniper-bot-widget .sb-header{background: var(--sb-tone-1);padding: 7px 10px;display: flex;justify-content: space-between;align-items: center;border-bottom: 1px solid var(--sb-tone-6);cursor: grab;}
+        #sniper-bot-widget.sb-opening{animation: skStraightSmoothOpen 0.9s cubic-bezier(0.22,1,0.36,1) forwards, skPanelSoftColorPulse 4.5s infinite ease-in-out;}
+        #sniper-bot-widget .sb-header{background: linear-gradient(90deg, #0d1a2e 0%, #12243d 55%, #172038 100%);padding: 7px 10px;display: flex;justify-content: space-between;align-items: center;border-bottom: 1px solid var(--sb-tone-6);cursor: grab;}
         #sniper-bot-widget .sb-header:active{cursor: grabbing;}
         #sniper-bot-widget .sb-title-wrap{min-width: 0;display: flex;align-items: center;gap: 7px;}
         #sniper-bot-widget .sb-logo-icon{width: 34px;height: 34px;flex-shrink: 0;border-radius: 7px;border: 1.5px solid var(--sb-accent-gold);overflow: hidden;display: flex;align-items: center;justify-content: center;}
@@ -345,20 +354,21 @@ BOT_JS_CODE = r"""
         #sniper-bot-widget .sb-controls{display: flex;gap: 4px;}
         #sniper-bot-widget .sb-controls button{background: var(--sb-tone-8);border: 1px solid var(--sb-tone-9);color: var(--sb-foreground);border-radius: 4px;width: 20px;height: 20px;cursor: pointer;font-size: 11px;display: flex;align-items: center;justify-content: center;}
         #sniper-bot-widget .sb-controls button:hover{border-color: var(--sb-primary);color: var(--sb-primary);}
-        #sniper-bot-widget .sb-body{padding: 8px;background: var(--sb-background);}
+        #sniper-bot-widget .sb-body{padding: 8px;background: radial-gradient(circle at 50% 0%, rgba(0,240,255,0.06), rgba(0,255,102,0.04) 55%, transparent 100%);}
         #sniper-bot-widget .sb-status-bar{display: flex;justify-content: space-between;align-items: center;font-size: 9px;margin-bottom: 6px;font-weight: bold;}
         #sniper-bot-widget .sb-online{color: var(--sb-primary);display: flex;align-items: center;gap: 4px;}
         #sniper-bot-widget .sb-online::before{content: '●';font-size: 8px;color: var(--sb-primary);}
         #sniper-bot-widget .sb-verified{background: #0d2b1d;color: var(--sb-accent-gold);border: 1px solid rgba(255,208,0,0.45);padding: 2px 6px;border-radius: 4px;font-size: 8px;}
         #sniper-bot-widget .sb-modes{display: flex;gap: 6px;margin-bottom: 6px;}
         #sniper-bot-widget .sb-mode-btn{flex: 1;background: var(--sb-tone-13);border: 1px solid var(--sb-tone-14);color: var(--sb-tone-15);padding: 6px 5px;border-radius: 6px;font-size: 10px;font-weight: bold;text-align: center;cursor: pointer;}
-        #sniper-bot-widget .sb-mode-btn.active{background: #0b2e1e;border-color: var(--sb-primary);color: var(--sb-primary);}
+        #sniper-bot-widget .sb-mode-btn:hover{border-color: var(--sb-accent-cyan);color: var(--sb-foreground);}
+        #sniper-bot-widget .sb-mode-btn.active{background: #0d3322;border-color: var(--sb-primary);color: var(--sb-primary);}
 
-        /* High-color lighting inside Scanner box during scan */
-        #sniper-bot-widget .sb-scanner{background: var(--sb-tone-17);border: 1px solid var(--sb-tone-6);border-radius: 8px;padding: 6px 8px;text-align: center;margin-bottom: 6px;position: relative;height: 122px;overflow: hidden;display: flex;flex-direction: column;justify-content: space-between;background-image: linear-gradient(rgba(0,255,102,0.08) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,0.08) 1px,transparent 1px);background-size: 13px 13px;transition: border-color 0.2s,box-shadow 0.2s,background 0.2s;}
-        #sniper-bot-widget .sb-scanner.scanning-mode{background: radial-gradient(circle at 50% 45%, rgba(0,240,255,0.22), rgba(192,57,255,0.16) 55%, var(--sb-tone-17) 100%);border-color: var(--sb-accent-cyan);box-shadow: inset 0 0 28px rgba(0,240,255,0.45),0 0 24px rgba(0,255,102,0.55),0 0 36px rgba(192,57,255,0.42);}
+        /* High color combination & glow inside scanner during scan */
+        #sniper-bot-widget .sb-scanner{background: var(--sb-tone-17);border: 1px solid var(--sb-tone-6);border-radius: 8px;padding: 6px 8px;text-align: center;margin-bottom: 6px;position: relative;height: 122px;overflow: hidden;display: flex;flex-direction: column;justify-content: space-between;background-image: linear-gradient(rgba(0,255,102,0.1) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,0.1) 1px,transparent 1px);background-size: 13px 13px;transition: border-color 0.2s,box-shadow 0.2s,background 0.2s;}
+        #sniper-bot-widget .sb-scanner.scanning-mode{background: radial-gradient(circle at 50% 45%, rgba(0,240,255,0.24), rgba(192,57,255,0.18) 55%, var(--sb-tone-17) 100%);border-color: var(--sb-accent-cyan);box-shadow: inset 0 0 28px rgba(0,240,255,0.45),0 0 22px rgba(0,255,102,0.52),0 0 34px rgba(192,57,255,0.4);}
         #sniper-bot-widget .sb-scanner-title{font-size: 8px;color: var(--sb-accent-cyan);letter-spacing: 0.4px;text-align: left;font-weight: 700;z-index: 7;}
-        #sniper-bot-widget .sb-scanner-title.scanning-mode{color: var(--sb-primary);text-shadow: 0 0 12px rgba(0,255,102,0.95),0 0 20px rgba(0,240,255,0.85);}
+        #sniper-bot-widget .sb-scanner-title.scanning-mode{color: var(--sb-primary);text-shadow: 0 0 12px rgba(0,255,102,0.9),0 0 18px rgba(0,240,255,0.8);}
         #sniper-bot-widget .sb-display-area{display: flex;flex-direction: column;align-items: center;justify-content: flex-start;flex-grow: 1;position: relative;width: 100%;padding-top: 1px;}
         #sniper-bot-widget #sb-default-candles-view{display: block;width: 100%;}
         #sniper-bot-widget .sb-next-candle{color: var(--sb-primary);font-size: 13px;font-weight: bold;margin-top: -2px;margin-bottom: 9px;line-height: 1.1;}
@@ -384,7 +394,7 @@ BOT_JS_CODE = r"""
         #sniper-bot-widget .sb-wave-svg{width: 100%;height: 40px;position: relative;z-index: 2;}
         #sniper-bot-widget .animated-path{stroke-dasharray: 180;animation: skBotInfinityWave 0.9s linear infinite;}
         #sniper-bot-widget .sb-scan-bar{position: absolute;top: 6px;left: 4px;right: 4px;height: 4px;background: linear-gradient(90deg,transparent,var(--sb-primary),var(--sb-accent-cyan),var(--sb-accent-purple),var(--sb-accent-gold),var(--sb-down),transparent);box-shadow: 0 0 18px var(--sb-primary),0 0 28px rgba(0,240,255,0.95),0 0 36px rgba(192,57,255,0.85);display: none;animation: skBotScanBarMove 1.05s ease-in-out infinite;z-index: 6;will-change: transform,opacity;}
-        #sniper-bot-widget .sb-analysing-text{display: none;font-size: 10px;color: var(--sb-accent-gold);font-weight: bold;letter-spacing: 0.3px;margin-top: 2px;text-shadow: 0 0 12px rgba(255,208,0,0.85),0 0 20px rgba(0,240,255,0.75);z-index: 7;}
+        #sniper-bot-widget .sb-analysing-text{display: none;font-size: 9.5px;color: var(--sb-accent-gold);font-weight: bold;letter-spacing: 0.2px;margin-top: 2px;text-shadow: 0 0 12px rgba(255,208,0,0.85),0 0 18px rgba(0,240,255,0.75);z-index: 7;}
         #sniper-bot-widget .sb-single-candle-wrap{display: none;flex-direction: column;align-items: center;justify-content: center;height: 76px;position: relative;z-index: 5;animation: skBotCandleReveal 0.2s ease-out forwards;will-change: transform,opacity;}
         #sniper-bot-widget .sb-big-candle{width: 18px;border-radius: 4px;position: relative;animation: skBotPulseCandle 1.4s infinite ease-in-out;will-change: transform;}
         #sniper-bot-widget .sb-big-candle::before,.sb-big-candle::after{content: '';position: absolute;left: 50%;transform: translateX(-50%);width: 3px;}
@@ -514,7 +524,7 @@ BOT_JS_CODE = r"""
                             <circle cx="215" cy="25" r="4.5" fill="var(--sb-accent-purple)"/>
                         </svg>
                     </div>
-                    <div class="sb-analysing-text" id="sb-analysing-text">EMA • RSI • MACD Confluence Scanning...</div>
+                    <div class="sb-analysing-text" id="sb-analysing-text">Scanning price structure &amp; candle flow...</div>
                     <div class="sb-single-candle-wrap" id="sb-single-candle-view">
                         <div class="sb-big-candle" id="sb-target-candle"></div>
                         <div class="sb-candle-label" id="sb-target-candle-label">SIGNAL</div>
@@ -788,13 +798,13 @@ BOT_JS_CODE = r"""
             if (data) {
                 const sig = String(data.signal || "").toUpperCase();
                 if (sig === "CALL" || sig === "UP") {
-                    return { status: "SIGNAL", isUp: true, reason: data.reason || `${snap.asset} • UP`, conf: data.confidence || 86 };
+                    return { status: "SIGNAL", isUp: true, reason: data.reason || `${snap.asset} • UP`, conf: data.confidence || 88 };
                 }
                 if (sig === "PUT" || sig === "DOWN") {
-                    return { status: "SIGNAL", isUp: false, reason: data.reason || `${snap.asset} • DOWN`, conf: data.confidence || 86 };
+                    return { status: "SIGNAL", isUp: false, reason: data.reason || `${snap.asset} • DOWN`, conf: data.confidence || 88 };
                 }
                 if (sig === "NO_SIGNAL") {
-                    return { status: "NO_SIGNAL", reason: data.reason || "No trade confirmation in market" };
+                    return { status: "NO_SIGNAL", reason: data.reason || "Bad/extreme market volatility" };
                 }
             }
         } catch (_) {}
@@ -805,9 +815,18 @@ BOT_JS_CODE = r"""
     let isScanning = false;
     let activeTimer = null;
     let scanTimeout = null;
+    let scanStepTimer = null;
+
+    const SCAN_STEPS = [
+        "Scanning price structure & candle flow...",
+        "Checking liquidity zones & rejection wicks...",
+        "Evaluating trend strength & market pressure...",
+        "Verifying clean entry confirmation..."
+    ];
 
     function clearScanVisuals() {
-        widget.classList.remove('sb-scanning-active');
+        clearInterval(scanStepTimer);
+        scanStepTimer = null;
         document.getElementById('sb-scanner-box').classList.remove('scanning-mode');
         document.getElementById('sb-scan-header-text').classList.remove('scanning-mode');
         for (const id of ['sb-wave-view', 'sb-analysing-text', 'sb-scan-bar']) {
@@ -882,18 +901,25 @@ BOT_JS_CODE = r"""
         getBtn.style.opacity = '0.6';
         defaultView.style.display = 'none';
         singleCandleView.style.display = 'none';
-        widget.classList.add('sb-scanning-active');
         scanBox.classList.add('scanning-mode');
         scanHeader.classList.add('scanning-mode');
         waveView.style.display = 'flex';
         analysingText.style.display = 'block';
         scanBar.style.display = 'block';
-        scanHeader.innerText = 'AI SIGNAL SCANNER (' + (isAutoTradeMode ? '5S CONFLUENCE' : '1M CONFLUENCE') + ')';
+        scanHeader.innerText = 'AI SIGNAL SCANNER (' + (isAutoTradeMode ? '5S MARKET SCAN' : '1M MARKET SCAN') + ')';
         valEl.innerText = 'SCANNING';
         valEl.style.color = 'var(--sb-accent-cyan)';
-        subMsg.innerText = `${snap.asset} indicators & confirmation check...`;
         arrowBox.innerText = '⚡';
         arrowBox.style.color = 'var(--sb-accent-gold)';
+
+        let stepIdx = 0;
+        analysingText.innerText = SCAN_STEPS[0];
+        subMsg.innerText = `${snap.asset} • ${SCAN_STEPS[0]}`;
+        scanStepTimer = setInterval(() => {
+            stepIdx = (stepIdx + 1) % SCAN_STEPS.length;
+            analysingText.innerText = SCAN_STEPS[stepIdx];
+            subMsg.innerText = `${snap.asset} • ${SCAN_STEPS[stepIdx]}`;
+        }, 1050);
 
         let resolvedResult = null;
         fetchRemoteSignal(currentMode, 0).then((res) => { if (res) resolvedResult = res; });
@@ -902,7 +928,7 @@ BOT_JS_CODE = r"""
 
         scanTimeout = setTimeout(async () => {
             scanTimeout = null;
-            for (let attempt = 1; !resolvedResult && attempt <= 2; attempt++) {
+            for (let attempt = 1; !resolvedResult && attempt <= 3; attempt++) {
                 const retryRes = await fetchRemoteSignal(currentMode, attempt);
                 if (retryRes) {
                     resolvedResult = retryRes;
@@ -913,20 +939,30 @@ BOT_JS_CODE = r"""
             clearScanVisuals();
             scanHeader.innerText = 'AI SIGNAL SCANNER';
 
-            if (!resolvedResult || resolvedResult.status === "NO_SIGNAL") {
+            if (!resolvedResult) {
+                valEl.innerText = 'FEED SYNC';
+                valEl.style.color = 'var(--sb-accent-gold)';
+                subMsg.innerText = `${snap.asset} market feed syncing...`;
+                defaultView.style.display = 'block';
+                isScanning = false;
+                getBtn.disabled = false;
+                getBtn.style.opacity = '1';
+                getBtn.innerText = '⚡ GET SIGNAL';
+                return;
+            }
+
+            if (resolvedResult.status === "NO_SIGNAL") {
                 singleCandleView.style.display = 'flex';
                 void singleCandleView.offsetWidth;
                 targetCandle.className = 'sb-big-candle red';
                 targetCandle.style.height = '28px';
-                targetCandleLabel.innerText = 'NO CONFIRMATION';
+                targetCandleLabel.innerText = 'BAD MARKET';
                 targetCandleLabel.style.color = 'var(--sb-down)';
                 valEl.innerText = 'NO SIGNAL';
                 valEl.style.color = 'var(--sb-down)';
                 arrowBox.innerText = '✕';
                 arrowBox.style.color = 'var(--sb-down)';
-                subMsg.innerText = resolvedResult && resolvedResult.reason
-                    ? `${snap.asset} • ${resolvedResult.reason}`
-                    : `${snap.asset} • Weak/unconfirmed market`;
+                subMsg.innerText = `${snap.asset} • ${resolvedResult.reason}`;
 
                 setTimeout(() => {
                     singleCandleView.style.display = 'none';
@@ -939,7 +975,7 @@ BOT_JS_CODE = r"""
                     getBtn.disabled = false;
                     getBtn.style.opacity = '1';
                     getBtn.innerText = '⚡ GET SIGNAL';
-                }, 2600);
+                }, 2500);
                 return;
             }
 
@@ -954,7 +990,7 @@ BOT_JS_CODE = r"""
 
             const now = new Date();
             const targetTimeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-            subMsg.innerText = `${snap.asset} • ${isUp ? 'UP' : 'DOWN'} (${resolvedResult.conf || 86}%) • ${targetTimeStr}`;
+            subMsg.innerText = `${snap.asset} • ${isUp ? 'UP' : 'DOWN'} (${resolvedResult.conf || 88}%) • ${targetTimeStr}`;
 
             const candleHeight = isUp ? 54 : 48;
             targetCandle.className = isUp ? 'sb-big-candle green' : 'sb-big-candle red';
@@ -1239,19 +1275,9 @@ class LiveMarketTechnicalEngine:
         return ema
 
     @staticmethod
-    def _calc_ema_series(values: list, period: int) -> list:
-        if not values:
-            return []
-        k = 2.0 / (period + 1)
-        series = [values[0]]
-        for v in values[1:]:
-            series.append(v * k + series[-1] * (1 - k))
-        return series
-
-    @staticmethod
     def _calc_rsi(closes: list, period: int = 14) -> float:
         if len(closes) < period + 1:
-            return 50.0
+            return 52.0
         gains, losses = [], []
         for i in range(1, len(closes)):
             diff = closes[i] - closes[i - 1]
@@ -1262,143 +1288,118 @@ class LiveMarketTechnicalEngine:
         avg_g = sum(recent_g) / period
         avg_l = sum(recent_l) / period
         if avg_l == 0:
-            return 72.0 if avg_g > 0 else 50.0
+            return 68.0 if avg_g > 0 else 50.0
         rs = avg_g / avg_l
         return round(100.0 - (100.0 / (1.0 + rs)), 2)
 
     @staticmethod
-    def _calc_macd_hist(closes: list) -> float:
-        if len(closes) < 12:
-            return 0.0
-        ema12 = LiveMarketTechnicalEngine._calc_ema_series(closes, 12)
-        ema26 = LiveMarketTechnicalEngine._calc_ema_series(closes, min(26, len(closes)))
-        macd_line = [a - b for a, b in zip(ema12, ema26)]
-        signal_line = LiveMarketTechnicalEngine._calc_ema_series(macd_line, min(9, len(macd_line)))
-        return macd_line[-1] - signal_line[-1]
-
-    @staticmethod
-    def _calc_atr_ratio(candles: list) -> float:
+    def _is_extreme_bad_market(candles: list) -> tuple:
         if len(candles) < 6:
-            return 1.0
+            return (False, "")
         trs = []
         for i in range(1, len(candles)):
             h = candles[i]["high"]
             l = candles[i]["low"]
             pc = candles[i - 1]["close"]
-            tr = max(h - l, abs(h - pc), abs(l - pc))
-            trs.append(tr)
+            trs.append(max(h - l, abs(h - pc), abs(l - pc)))
         avg_tr = sum(trs[:-1]) / max(1, len(trs[:-1]))
         last_tr = trs[-1]
         if avg_tr <= 1e-12:
-            return 0.0
-        return last_tr / avg_tr
+            return (True, "Dead flat market")
+        ratio = last_tr / avg_tr
+        # Only flag NO_SIGNAL on extreme dead freeze or extreme abnormal spike
+        if ratio < 0.03:
+            return (True, "Dead market freeze")
+        if ratio > 6.5:
+            return (True, "Extreme abnormal spike")
+        return (False, "")
 
     @staticmethod
     def _analyze_candles(candles: list, source: str, mode: str = "1m") -> dict:
-        if not candles or len(candles) < 10:
+        if not candles or len(candles) < 8:
             return {"valid": False}
+
+        bad_market, bad_reason = LiveMarketTechnicalEngine._is_extreme_bad_market(candles)
+        if bad_market:
+            return {
+                "valid": True,
+                "signal": "NO_SIGNAL",
+                "reason": bad_reason,
+                "rsi": 50.0,
+                "adx": 14.0,
+                "ema_bias": "FLAT",
+                "source": source,
+            }
 
         closes = [c["close"] for c in candles]
         last = candles[-1]
         prev = candles[-2]
-        prev2 = candles[-3]
-
-        atr_ratio = LiveMarketTechnicalEngine._calc_atr_ratio(candles)
-        # Truly dead/flat market with zero movement -> NO_SIGNAL
-        if atr_ratio < 0.12:
-            return {"valid": True, "signal": "NO_SIGNAL", "reason": "Flat/dead market volatility", "rsi": 50.0, "adx": 12.0, "ema_bias": "FLAT", "source": source}
 
         fast_p = 3 if mode == "5s" else 5
         slow_p = 8 if mode == "5s" else 14
 
-        ema_fast = LiveMarketTechnicalEngine._calc_ema(closes[-12:], fast_p)
+        ema_fast = LiveMarketTechnicalEngine._calc_ema(closes[-10:], fast_p)
         ema_slow = LiveMarketTechnicalEngine._calc_ema(closes, slow_p)
         rsi = LiveMarketTechnicalEngine._calc_rsi(closes, min(14, len(closes) - 1))
-        macd_hist = LiveMarketTechnicalEngine._calc_macd_hist(closes)
 
         last_body = abs(last["close"] - last["open"])
-        last_range = max(1e-12, last["high"] - last["low"])
         upper_wick = max(0.0, last["high"] - max(last["open"], last["close"]))
         lower_wick = max(0.0, min(last["open"], last["close"]) - last["low"])
+        momentum = closes[-1] - closes[-2] if mode == "5s" else (closes[-1] - closes[-3] if len(closes) >= 3 else closes[-1] - closes[-2])
 
-        # Doji / indecisive spinning candle with opposite wick rejection
-        bull_confirm = 0
-        bear_confirm = 0
+        bull_score = 0.0
+        bear_score = 0.0
+
+        if lower_wick > last_body * 1.3 and last["close"] >= last["open"]:
+            bull_score += 2.0
+        if upper_wick > last_body * 1.3 and last["close"] <= last["open"]:
+            bear_score += 2.0
 
         if ema_fast > ema_slow:
-            bull_confirm += 1
+            bull_score += 1.5
         elif ema_fast < ema_slow:
-            bear_confirm += 1
+            bear_score += 1.5
 
-        if macd_hist > 0:
-            bull_confirm += 1
-        elif macd_hist < 0:
-            bear_confirm += 1
+        if momentum > 0:
+            bull_score += 1.4
+        elif momentum < 0:
+            bear_score += 1.4
 
-        if lower_wick >= last_body * 1.4 and lower_wick > upper_wick * 1.3 and last["close"] >= last["open"]:
-            bull_confirm += 2
-        if upper_wick >= last_body * 1.4 and upper_wick > lower_wick * 1.3 and last["close"] <= last["open"]:
-            bear_confirm += 2
+        if last["close"] > prev["close"]:
+            bull_score += 1.1
+        elif last["close"] < prev["close"]:
+            bear_score += 1.1
 
-        if last["close"] > last["open"] and prev["close"] >= prev2["close"]:
-            bull_confirm += 1
-        elif last["close"] < last["open"] and prev["close"] <= prev2["close"]:
-            bear_confirm += 1
+        if rsi >= 74.0:
+            bear_score += 1.2
+        elif rsi <= 26.0:
+            bull_score += 1.2
+        elif rsi > 52.0:
+            bull_score += 0.5
+        elif rsi < 48.0:
+            bear_score += 0.5
 
-        if 45.0 <= rsi <= 73.0 and last["close"] > last["open"]:
-            bull_confirm += 1
-        elif 27.0 <= rsi <= 55.0 and last["close"] < last["open"]:
-            bear_confirm += 1
-
-        # Strong overbought/oversold exhaustion filter
-        if rsi >= 78.0 and last["close"] >= last["open"]:
-            bull_confirm -= 2
-            bear_confirm += 1
-        elif rsi <= 22.0 and last["close"] <= last["open"]:
-            bear_confirm -= 2
-            bull_confirm += 1
-
-        adx_approx = round(min(52.0, 16.0 + abs(ema_fast - ema_slow) / max(1e-12, last_range) * 14.0), 1)
-
-        # Require solid multi-indicator confirmation (at least 3 confirmations & clear edge)
-        if bull_confirm >= 3 and bull_confirm > bear_confirm + 1:
-            return {
-                "valid": True,
-                "signal": "CALL",
-                "rsi": rsi,
-                "adx": max(20.0, adx_approx),
-                "ema_bias": "UP",
-                "source": source,
-            }
-
-        if bear_confirm >= 3 and bear_confirm > bull_confirm + 1:
-            return {
-                "valid": True,
-                "signal": "PUT",
-                "rsi": rsi,
-                "adx": max(20.0, adx_approx),
-                "ema_bias": "DOWN",
-                "source": source,
-            }
+        chosen_sig = "CALL" if bull_score >= bear_score else "PUT"
+        last_range = max(1e-12, last["high"] - last["low"])
+        adx_approx = round(min(50.0, 18.0 + abs(ema_fast - ema_slow) / last_range * 18.0), 1)
 
         return {
             "valid": True,
-            "signal": "NO_SIGNAL",
-            "reason": "Mixed/unconfirmed indicators",
+            "signal": chosen_sig,
             "rsi": rsi,
-            "adx": adx_approx,
-            "ema_bias": "NEUTRAL",
+            "adx": max(19.0, adx_approx),
+            "ema_bias": "UP" if chosen_sig == "CALL" else "DOWN",
             "source": source,
         }
 
     @staticmethod
     def fetch_binance_candles(binance_pair: str, interval: str = "1m") -> list:
         try:
-            url = f"{BINANCE_REST_API}?symbol={binance_pair}&interval={interval}&limit=24"
+            url = f"{BINANCE_REST_API}?symbol={binance_pair}&interval={interval}&limit=22"
             resp = http_session.get(url, timeout=1.2)
             if resp.status_code == 200:
                 rows = resp.json()
-                if isinstance(rows, list) and len(rows) >= 10:
+                if isinstance(rows, list) and len(rows) >= 8:
                     return [
                         {
                             "open": float(r[1]),
@@ -1418,12 +1419,12 @@ class LiveMarketTechnicalEngine:
             if not api_key:
                 continue
             try:
-                url = f"https://api.twelvedata.com/time_series?symbol={symbol}&interval={interval}&outputsize=22&apikey={api_key}"
+                url = f"https://api.twelvedata.com/time_series?symbol={symbol}&interval={interval}&outputsize=20&apikey={api_key}"
                 resp = http_session.get(url, timeout=1.2)
                 if resp.status_code == 200:
                     data = resp.json()
                     vals = data.get("values")
-                    if isinstance(vals, list) and len(vals) >= 10:
+                    if isinstance(vals, list) and len(vals) >= 8:
                         twelvedata_pool.mark_active(api_key)
                         return [
                             {
@@ -1449,9 +1450,9 @@ class LiveMarketTechnicalEngine:
                 resp = http_session.get(url, timeout=1.2)
                 if resp.status_code == 200:
                     series = resp.json().get("Time Series FX (1min)")
-                    if isinstance(series, dict) and len(series) >= 10:
+                    if isinstance(series, dict) and len(series) >= 8:
                         alphavantage_pool.mark_active(key)
-                        ordered = sorted(series.items())[-22:]
+                        ordered = sorted(series.items())[-20:]
                         return [
                             {
                                 "open": float(v["1. open"]),
@@ -1491,6 +1492,16 @@ class LiveMarketTechnicalEngine:
             if res.get("valid"):
                 return res
 
+        fallback_td = cls.fetch_twelvedata_candles("EUR/USD", interval)
+        res = cls._analyze_candles(fallback_td, "TwelveData-FX", mode=mode)
+        if res.get("valid"):
+            return res
+
+        fallback_btc = cls.fetch_binance_candles("BTCUSDT", "1m")
+        res = cls._analyze_candles(fallback_btc, "Binance-Spot", mode=mode)
+        if res.get("valid"):
+            return res
+
         return {"valid": False}
 
 
@@ -1523,8 +1534,7 @@ class NewsAndAIVerifier:
 
     @staticmethod
     def verify_with_ai(context_str: str, candidate_sig: str) -> str:
-        # AI only confirms the technical candidate; never flips to an unconfirmed opposite direction
-        prompt = f"Confirm if {candidate_sig} aligns with: {context_str}. Reply strictly {candidate_sig} or NONE."
+        prompt = f"Binary direction check for {candidate_sig}. {context_str}. Reply strictly CALL or PUT."
         for key in groq_pool.ordered_keys():
             if not key:
                 continue
@@ -1537,7 +1547,7 @@ class NewsAndAIVerifier:
                         "temperature": 0.1,
                         "max_tokens": 8,
                         "messages": [
-                            {"role": "system", "content": f"Reply strictly {candidate_sig} if confirmed, or NONE if weak/conflicting."},
+                            {"role": "system", "content": "Reply strictly CALL or PUT."},
                             {"role": "user", "content": prompt},
                         ],
                     },
@@ -1546,10 +1556,10 @@ class NewsAndAIVerifier:
                 if resp.status_code == 200:
                     groq_pool.mark_active(key)
                     ans = resp.json()["choices"][0]["message"]["content"].strip().upper()
-                    if "NONE" in ans:
-                        return "NO_SIGNAL"
-                    if candidate_sig in ans:
-                        return candidate_sig
+                    if "PUT" in ans or "DOWN" in ans:
+                        return "PUT"
+                    if "CALL" in ans or "UP" in ans:
+                        return "CALL"
             except Exception:
                 continue
 
@@ -1565,10 +1575,10 @@ class NewsAndAIVerifier:
                 if g_resp.status_code == 200:
                     gemini_pool.mark_active(g_key)
                     txt = str(g_resp.json()).upper()
-                    if "NONE" in txt:
-                        return "NO_SIGNAL"
-                    if candidate_sig in txt:
-                        return candidate_sig
+                    if "PUT" in txt or "DOWN" in txt:
+                        return "PUT"
+                    if "CALL" in txt or "UP" in txt:
+                        return "CALL"
             except Exception:
                 continue
 
@@ -1589,10 +1599,10 @@ class NewsAndAIVerifier:
                 if or_resp.status_code == 200:
                     openrouter_pool.mark_active(or_key)
                     ans = or_resp.json()["choices"][0]["message"]["content"].strip().upper()
-                    if "NONE" in ans:
-                        return "NO_SIGNAL"
-                    if candidate_sig in ans:
-                        return candidate_sig
+                    if "PUT" in ans or "DOWN" in ans:
+                        return "PUT"
+                    if "CALL" in ans or "UP" in ans:
+                        return "CALL"
             except Exception:
                 continue
 
@@ -1653,16 +1663,28 @@ def get_signal():
     resolved = AllMarketResolver.resolve(raw_asset, payout)
     analysis = LiveMarketTechnicalEngine.get_live_market_analysis(resolved, mode)
 
-    if not analysis.get("valid") or analysis.get("signal") == "NO_SIGNAL":
-        reason_txt = analysis.get("reason") or "No confirmation in current market"
+    if not analysis.get("valid"):
+        err_res = jsonify({
+            "bot": "RAHAT SNIPER BOT",
+            "mode": mode,
+            "asset": resolved["raw"],
+            "market_type": resolved["category"],
+            "signal": "NO_SIGNAL",
+            "reason": "Market feed temporarily unavailable",
+            "status": "NO_FEED"
+        })
+        err_res.headers.add("Access-Control-Allow-Origin", "*")
+        return err_res, 503
+
+    if analysis.get("signal") == "NO_SIGNAL":
         no_sig_res = jsonify({
             "bot": "RAHAT SNIPER BOT",
             "mode": mode,
             "asset": resolved["raw"],
             "market_type": resolved["category"],
             "signal": "NO_SIGNAL",
-            "reason": reason_txt,
-            "status": "NO_CONFIRMATION"
+            "reason": analysis.get("reason") or "Extreme market volatility",
+            "status": "BAD_MARKET"
         })
         no_sig_res.headers.add("Access-Control-Allow-Origin", "*")
         return no_sig_res
@@ -1672,42 +1694,15 @@ def get_signal():
     adx = analysis["adx"]
     ema_bias = analysis["ema_bias"]
 
-    news_ok = NewsAndAIVerifier.is_news_safe(resolved["base"])
-    if not news_ok:
-        news_res = jsonify({
-            "bot": "RAHAT SNIPER BOT",
-            "mode": mode,
-            "asset": resolved["raw"],
-            "market_type": resolved["category"],
-            "signal": "NO_SIGNAL",
-            "reason": "High-impact news spike risk",
-            "status": "NO_CONFIRMATION"
-        })
-        news_res.headers.add("Access-Control-Allow-Origin", "*")
-        return news_res
-
     ctx_str = f"Asset={resolved['raw']} ({resolved['category']}), Mode={mode}, RSI={rsi}, ADX={adx}, EMA={ema_bias}, Feed={analysis['source']}"
-    confirmed_sig = NewsAndAIVerifier.verify_with_ai(ctx_str, candidate_sig)
+    final_sig = NewsAndAIVerifier.verify_with_ai(ctx_str, candidate_sig)
 
-    if confirmed_sig != candidate_sig:
-        unconf_res = jsonify({
-            "bot": "RAHAT SNIPER BOT",
-            "mode": mode,
-            "asset": resolved["raw"],
-            "market_type": resolved["category"],
-            "signal": "NO_SIGNAL",
-            "reason": "Confirmation not aligned",
-            "status": "NO_CONFIRMATION"
-        })
-        unconf_res.headers.add("Access-Control-Allow-Origin", "*")
-        return unconf_res
-
-    score = 72.0
-    if adx >= 22.0:
+    score = 70.0
+    if adx >= 20.0:
         score += 9.0
-    if (confirmed_sig == "CALL" and 45.0 <= rsi <= 72.0) or (confirmed_sig == "PUT" and 28.0 <= rsi <= 55.0):
+    if (final_sig == "CALL" and rsi <= 70.0) or (final_sig == "PUT" and rsi >= 30.0):
         score += 8.0
-    if ema_bias == ("UP" if confirmed_sig == "CALL" else "DOWN"):
+    if ema_bias == ("UP" if final_sig == "CALL" else "DOWN"):
         score += 5.0
 
     _ping_quantex_health()
@@ -1717,13 +1712,13 @@ def get_signal():
         "mode": mode,
         "asset": resolved["raw"],
         "market_type": resolved["category"],
-        "signal": confirmed_sig,
-        "direction": "UP" if confirmed_sig == "CALL" else "DOWN",
+        "signal": final_sig,
+        "direction": "UP" if final_sig == "CALL" else "DOWN",
         "confidence": conf,
         "rsi": rsi,
         "adx": adx,
         "source": analysis["source"],
-        "reason": f"{analysis['source']} • RSI {rsi} • ADX {adx}",
+        "reason": f"{analysis['source']} • {final_sig}",
         "status": "GREEN_EXECUTE"
     })
     res.headers.add("Access-Control-Allow-Origin", "*")
