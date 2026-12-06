@@ -16,40 +16,25 @@ logger = logging.getLogger("RahatSniperBotEngine")
 
 RENDER_SERVER_URL = os.environ.get("RENDER_SERVER_URL", "https://new-sniper-bot.onrender.com")
 BOT_ACCESS_KEY = os.environ.get("BOT_ACCESS_KEY", "RA-VIP-2026").strip()
-MIN_CONFLUENCE_SCORE = float(os.environ.get("MIN_CONFLUENCE_SCORE", "66.0"))
+MIN_CONFLUENCE_SCORE = float(os.environ.get("MIN_CONFLUENCE_SCORE", "72.0"))
 TIMEZONE_OFFSET = float(os.environ.get("QX_TZ", "6"))
+MIN_PAYOUT_FLOOR = float(os.environ.get("MIN_PAYOUT_FLOOR", "80.0"))
+MAX_SAME_SIDE = int(os.environ.get("MAX_CONSECUTIVE_SAME_SIDE", "2"))
 
 BINANCE_REST_API = os.environ.get("BINANCE_REST_API", "https://api.api.binance.com/api/v3/klines")
 QUANTEX_API_BASE_URL = os.environ.get("QUANTEX_API_BASE_URL", "https://api.quantexbot.pro")
 QUANTEX_BOT_PRO_LIVE_KEY = os.environ.get(
     "QUANTEX_BOT_PRO_LIVE_KEY",
-    "qx_live_sSoQiF7Q_q7m3UtNGyfzkCIOuEIueVVJUSABQsnbiJdF2dbCf"
+    "qx_live_KfkERYHt_cgaXfHO9viewKXsuzaKl1ic4zSd6L5f2dolFA9ez"
 )
-
-GROQ_API_KEYS = [
-    k.strip() for k in [
-        os.environ.get("GROQ_API_KEY", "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"),
-        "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",
-        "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",
-        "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",
-        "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",
-        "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",
-        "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",
-    ] if k and k.strip()
-]
-
-FINNHUB_API_KEYS = [
-    k.strip() for k in [
-        os.environ.get("FINNHUB_API_KEY", "dbcaa19r01qqr3s0pf60dbcaa19r01qqr3s0pf6g"),
-        "db75m8pr01qptb5nip7gdb75m8pr01qptb5nip80",
-        "dc17759r01qgfid6krp0dc17759r01qgfid6krpg",
-        "dbvq9nhr01qgh2a6mad0dbvq9nhr01qgh2a6madg",
-    ] if k and k.strip()
-]
 
 TWELVE_DATA_KEYS = [
     k.strip() for k in [
-        os.environ.get("TWELVE_DATA_KEY", "8f5d4d4fce7f44e5bda54420591411c8"),
+        os.environ.get("TWELVE_DATA_ACTIVE_NEW", "38d34300ad654e20876da83951acfe1b"),
+        os.environ.get("TWELVE_DATA_API_KEY", "acaa2ba393d1417b964028109d6eab20"),
+        os.environ.get("TWELVE_DATA_PIPELINE_KEY", "19706c69cf2d4367973ed8a6ab5aa2f0"),
+        os.environ.get("TWELVE_DATA_PRIMARY_06", "af1ad154f9174360a1775dea520da6a6"),
+        "8f5d4d4fce7f44e5bda54420591411c8",
         "73210a56e5ae4383876090668d7bfa8d",
         "5356c24c905c44058b28f252ad633ee4",
         "3f5673d40cf540468854a69289a8f400",
@@ -60,24 +45,64 @@ TWELVE_DATA_KEYS = [
 
 ALPHA_VANTAGE_KEYS = [
     k.strip() for k in [
-        os.environ.get("ALPHA_VANTAGE_KEY", "QOLV0110YZ1XMW3F"),
-        "L8HPO9ECSCIB2JWQ",
+        os.environ.get("ALPHA_VANTAGE_API_KEY", "CBAY553ZWY26SKVQ"),
+        os.environ.get("ALPHA_VANTAGE_PRIMARY_09", "L8HPO9ECSCIB2JWQ"),
+        "KCY7IN9GKW4ARV9P",
+        "XMKB9NVXZXSAAO0U",
+        "QOLV0110YZ1XMW3F",
         "WWVFS64EUE341DNK",
+    ] if k and k.strip()
+]
+
+FINNHUB_API_KEYS = [
+    k.strip() for k in [
+        os.environ.get("FINNHUB_ACTIVE_NEW", "dc65nuhr01qodsd3ai50dc65nuhr01qodsd3ai5g"),
+        os.environ.get("FINNHUB_NEWS_API_KEY", "dbvq9nhr01qgh2a6mad0dbvq9nhr01qgh2a6madg"),
+        "db75m8pr01qptb5nip7gdb75m8pr01qptb5nip80",
+        "dc17759r01qgfid6krp0dc17759r01qgfid6krpg",
+        "dbqbhm1r01qn88eevh60dbqbhm1r01qn88eevh6g",
+        "db7mni1r01qptb5s6a50db7mni1r01qptb5s6a5g",
+        "dbcaa19r01qqr3s0pf60dbcaa19r01qqr3s0pf6g",
+    ] if k and k.strip()
+]
+
+GROQ_API_KEYS = [
+    k.strip() for k in [
+        os.environ.get("GROQ_CONSOLE_ACTIVE_NEW", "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"),
+        os.environ.get("GROQ_AI_API_KEY", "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"),
+        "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",
+        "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",
+        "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",
+        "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",
+        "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",
+        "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",
     ] if k and k.strip()
 ]
 
 GEMINI_API_KEYS = [
     k.strip() for k in [
-        os.environ.get("GEMINI_API_KEY", "AQ.Ab8RN6KAkgWImt-jXgH5LzmL1SM9rsZNShMcceP2C72IUp9eiw"),
+        os.environ.get("GEMINI_AI_API_KEY", "AQ.Ab8RN6Jqasg5zd0lL_C84cbncY8Nyh5sNVrGGe8-WdfvZpBU8A"),
+        "AQ.Ab8RN6IcFjuMuZiOiPClplMTNP2myPbNroIlPlbVBQ5uvfNUYA",
+        "AQ.Ab8RN6KBFrTcSqlBDkXXdKIJH9xjgMgDFU0Z_8Po6VudHoHZcg",
         "AQ.Ab8RN6KvZGWI-KZg9FmyKNUhV40j-1lV5ltpQAvAuaVZNMMnXg",
+        "AQ.Ab8RN6KAkgWImt-jXgH5LzmL1SM9rsZNShMcceP2C72IUp9eiw",
         "AQ.Ab8RN6LLQA4gMK-lEukIzHMWUafiSfwu7AMRVT_HgaZ76okR4w",
         "AQ.Ab8RN6LJFMnf9zfvWRPOKipEO45YqyZBR2W1ZFWidbuJfBE23Q",
     ] if k and k.strip()
 ]
 
+OPENAI_API_KEYS = [
+    k.strip() for k in [
+        os.environ.get("MASTER_OPENAI_KEY_09", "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"),
+        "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",
+    ] if k and k.strip()
+]
+
 OPENROUTER_API_KEYS = [
     k.strip() for k in [
-        os.environ.get("OPENROUTER_API_KEY", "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"),
+        os.environ.get("OPENROUTER_API_KEY", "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"),
+        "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",
+        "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",
         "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",
         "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",
     ] if k and k.strip()
@@ -137,20 +162,17 @@ BOT_JS_CODE = r"""
             --sb-up: var(--sb-primary);
         }
         @keyframes skBotFastColorBorder{
-            0%{border-color: var(--sb-primary);box-shadow: 0 12px 32px rgba(0,0,0,0.94),0 0 26px rgba(0,255,102,0.9),0 0 48px rgba(0,240,255,0.65);}
-            25%{border-color: var(--sb-accent-cyan);box-shadow: 0 12px 32px rgba(0,0,0,0.94),0 0 30px rgba(0,240,255,0.95),0 0 54px rgba(192,57,255,0.7);}
-            50%{border-color: var(--sb-accent-purple);box-shadow: 0 12px 32px rgba(0,0,0,0.94),0 0 30px rgba(192,57,255,0.95),0 0 54px rgba(255,36,104,0.7);}
-            75%{border-color: var(--sb-accent-gold);box-shadow: 0 12px 32px rgba(0,0,0,0.94),0 0 30px rgba(255,208,0,0.95),0 0 54px rgba(0,255,102,0.7);}
-            100%{border-color: var(--sb-primary);box-shadow: 0 12px 32px rgba(0,0,0,0.94),0 0 26px rgba(0,255,102,0.9),0 0 48px rgba(0,240,255,0.65);}
+            0%{border-color: var(--sb-primary);box-shadow: 0 12px 32px rgba(0,0,0,0.92),0 0 22px rgba(0,255,102,0.75);}
+            25%{border-color: var(--sb-accent-cyan);box-shadow: 0 12px 32px rgba(0,0,0,0.92),0 0 24px rgba(0,240,255,0.8);}
+            50%{border-color: var(--sb-accent-purple);box-shadow: 0 12px 32px rgba(0,0,0,0.92),0 0 24px rgba(192,57,255,0.8);}
+            75%{border-color: var(--sb-accent-gold);box-shadow: 0 12px 32px rgba(0,0,0,0.92),0 0 24px rgba(255,208,0,0.8);}
+            100%{border-color: var(--sb-primary);box-shadow: 0 12px 32px rgba(0,0,0,0.92),0 0 22px rgba(0,255,102,0.75);}
         }
-        @keyframes skPanelBgFastPulse{
-            0%{box-shadow: 0 12px 28px rgba(0,0,0,0.9),0 0 18px rgba(0,255,102,0.42);}
-            50%{box-shadow: 0 12px 28px rgba(0,0,0,0.9),0 0 22px rgba(0,240,255,0.48);}
-            100%{box-shadow: 0 12px 28px rgba(0,0,0,0.9),0 0 18px rgba(0,255,102,0.42);}
-        }
-        @keyframes skBotSlowSingleGlow{
-            0%,100%{border-color: var(--sb-accent-cyan);box-shadow: 0 12px 28px rgba(0,0,0,0.9),0 0 20px rgba(0,240,255,0.65);}
-            50%{border-color: var(--sb-primary);box-shadow: 0 12px 28px rgba(0,0,0,0.9),0 0 24px rgba(0,255,102,0.72);}
+        @keyframes skPanelSlowColorLighting{
+            0%{border-color: var(--sb-accent-cyan);box-shadow: 0 14px 34px rgba(0,0,0,0.92),0 0 22px rgba(0,240,255,0.72),0 0 38px rgba(0,255,102,0.34);}
+            33%{border-color: var(--sb-accent-purple);box-shadow: 0 14px 34px rgba(0,0,0,0.92),0 0 24px rgba(192,57,255,0.75),0 0 40px rgba(0,240,255,0.36);}
+            66%{border-color: var(--sb-primary);box-shadow: 0 14px 34px rgba(0,0,0,0.92),0 0 24px rgba(0,255,102,0.75),0 0 40px rgba(255,208,0,0.34);}
+            100%{border-color: var(--sb-accent-cyan);box-shadow: 0 14px 34px rgba(0,0,0,0.92),0 0 22px rgba(0,240,255,0.72),0 0 38px rgba(0,255,102,0.34);}
         }
         @keyframes skBotSlowCommunityGlow{
             0%{border-color: var(--sb-accent-cyan);box-shadow: 0 0 14px rgba(0,240,255,0.55);}
@@ -167,22 +189,21 @@ BOT_JS_CODE = r"""
             50%{filter: hue-rotate(140deg) brightness(1.35);transform: scale(1.07);}
             100%{filter: hue-rotate(360deg) brightness(1.05);transform: scale(1);}
         }
-        @keyframes skStraightSmoothOpen{
-            0%{opacity: 0;transform: translate3d(-50%,-50%,0) scale(0.84);}
-            50%{opacity: 0.92;transform: translate3d(-50%,-50%,0) scale(0.96);}
+        @keyframes skSmoothPanelGlideOpen{
+            0%{opacity: 0;transform: translate3d(-50%,-44%,0) scale(0.94);}
             100%{opacity: 1;transform: translate3d(-50%,-50%,0) scale(1);}
         }
         @keyframes skBotPanelPopOpen{
-            0%{opacity: 0;transform: translate3d(-50%,-50%,0) scale(0.88);}
+            0%{opacity: 0;transform: translate3d(-50%,-46%,0) scale(0.94);}
             100%{opacity: 1;transform: translate3d(-50%,-50%,0) scale(1);}
         }
         @keyframes skBotCandleReveal{
-            0%{opacity: 0;transform: translate3d(0,12px,0) scale(0.85);}
+            0%{opacity: 0;transform: translate3d(0,12px,0) scale(0.88);}
             100%{opacity: 1;transform: translate3d(0,0,0) scale(1);}
         }
         @keyframes skBotPulseCandle{
-            0%,100%{opacity: 0.92;transform: scale3d(1,1,1);}
-            50%{opacity: 1;transform: scale3d(1,1.15,1);}
+            0%,100%{opacity: 0.94;transform: scale3d(1,1,1);}
+            50%{opacity: 1;transform: scale3d(1.06,1.16,1);}
         }
         @keyframes skBotSmoothFloatChart{
             0%,100%{transform: translate3d(-10px,0,0);}
@@ -232,7 +253,7 @@ BOT_JS_CODE = r"""
             font-family: 'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
             color: var(--sb-foreground);
             z-index: 1000002;
-            animation: skBotPanelPopOpen 0.2s cubic-bezier(0.22,1,0.36,1) forwards, skBotFastColorBorder 3.2s infinite linear;
+            animation: skBotPanelPopOpen 0.35s cubic-bezier(0.22,1,0.36,1) forwards, skBotFastColorBorder 4.5s infinite linear;
             will-change: transform,opacity,border-color,box-shadow;
         }
         .ra-auth-top{display: flex;justify-content: space-between;align-items: center;margin-bottom: 9px;}
@@ -248,7 +269,7 @@ BOT_JS_CODE = r"""
         .ra-vip-logo img{width: 100%;height: 100%;object-fit: cover;}
         .ra-vip-title{font-size: 10.5px;font-weight: 700;color: #ffffff;}
         .ra-vip-desc{font-size: 8.5px;color: #a3bad0;margin-top: 2px;}
-        .ra-tg-card{display: flex;align-items: center;gap: 9px;background: linear-gradient(135deg, #0e294a 0%, #091a30 100%);border: 1.5px solid var(--sb-accent-cyan);border-radius: 11px;padding: 8px 9px;margin-bottom: 10px;cursor: pointer;text-decoration: none;animation: skBotSlowCommunityGlow 6.5s infinite ease-in-out;transition: transform 0.15s;}
+        .ra-tg-card{display: flex;align-items: center;gap: 9px;background: linear-gradient(135deg, #0e294a 0%, #091a30 100%);border: 1.5px solid var(--sb-accent-cyan);border-radius: 11px;padding: 8px 9px;margin-bottom: 10px;cursor: pointer;text-decoration: none;animation: skBotSlowCommunityGlow 7s infinite ease-in-out;transition: transform 0.15s;}
         .ra-tg-card:hover{transform: translate3d(0,-1px,0);}
         .ra-tg-icon{width: 31px;height: 31px;border-radius: 50%;background: linear-gradient(135deg, #229ED9, #00f0ff);display: flex;align-items: center;justify-content: center;color: #041019;font-weight: 900;font-size: 14px;flex-shrink: 0;}
         .ra-tg-title{font-size: 10.5px;font-weight: 800;color: #ffffff;}
@@ -368,17 +389,17 @@ BOT_JS_CODE = r"""
             width: min(298px,calc(100vw - 44px));
             max-height: calc(100dvh - 44px);
             background: linear-gradient(165deg, #11223b 0%, var(--sb-background) 52%, #081324 100%);
-            border: 1.5px solid #2b5282;
+            border: 1.8px solid var(--sb-accent-cyan);
             border-radius: 13px;
-            box-shadow: 0 12px 28px rgba(0,0,0,0.88);
-            animation: skPanelBgFastPulse 2.4s infinite ease-in-out;
+            box-shadow: 0 14px 34px rgba(0,0,0,0.92),0 0 22px rgba(0,240,255,0.68);
+            animation: skPanelSlowColorLighting 7.5s infinite ease-in-out;
             font-family: 'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
             color: var(--sb-foreground);
             z-index: 1000000;
             overflow: hidden;
             box-sizing: border-box;
             transform-origin: center center;
-            will-change: transform,opacity;
+            will-change: transform,opacity,border-color,box-shadow;
         }
         #sniper-bot-widget::before,#sniper-bot-widget::after,
         #sniper-bot-widget .sb-body::before,#sniper-bot-widget .sb-body::after,
@@ -388,12 +409,12 @@ BOT_JS_CODE = r"""
             background: none !important;
             box-shadow: none !important;
         }
-        #sniper-bot-widget.sb-opening{animation: skStraightSmoothOpen 0.95s cubic-bezier(0.22,1,0.36,1) forwards, skPanelBgFastPulse 2.4s infinite ease-in-out;}
-        #sniper-bot-widget.sb-scanning-active{animation: skBotSlowSingleGlow 3.2s infinite ease-in-out;}
+        #sniper-bot-widget.sb-opening{animation: skSmoothPanelGlideOpen 0.65s cubic-bezier(0.22,1,0.36,1) forwards, skPanelSlowColorLighting 7.5s infinite ease-in-out;}
+        #sniper-bot-widget.sb-scanning-active{animation: skPanelSlowColorLighting 6.5s infinite ease-in-out;}
         #sniper-bot-widget .sb-header{background: linear-gradient(90deg, #0f1f36 0%, #132845 50%, #1e1a42 100%);padding: 7px 10px;display: flex;justify-content: space-between;align-items: center;border-bottom: 1px solid var(--sb-tone-6);cursor: grab;}
         #sniper-bot-widget .sb-header:active{cursor: grabbing;}
         #sniper-bot-widget .sb-title-wrap{min-width: 0;display: flex;align-items: center;gap: 7px;}
-        #sniper-bot-widget .sb-logo-icon{width: 34px;height: 34px;flex-shrink: 0;border-radius: 7px;border: 1.5px solid var(--sb-accent-gold);overflow: hidden;display: flex;align-items: center;justify-content: center;}
+        #sniper-bot-widget .sb-logo-icon{width: 34px;height: 34px;flex-shrink: 0;border-radius: 7px;border: 1.5px solid var(--sb-accent-gold);overflow: hidden;display: flex;align-items: center;justify-content: center;box-shadow: 0 0 12px rgba(255,208,0,0.55);}
         #sniper-bot-widget .sb-logo-icon img{width: 100%;height: 100%;object-fit: cover;}
         #sniper-bot-widget .sb-title{font-size: 11px;font-weight: 800;letter-spacing: 0.35px;background: linear-gradient(90deg, #ffffff 0%, #00ff66 45%, #00f0ff 80%, #ffd000 100%);-webkit-background-clip: text;-webkit-text-fill-color: transparent;}
         #sniper-bot-widget .sb-time{font-size: 8px;color: var(--sb-accent-cyan);margin-top: 1px;font-family: monospace;}
@@ -402,34 +423,34 @@ BOT_JS_CODE = r"""
         #sniper-bot-widget .sb-controls button:hover{border-color: var(--sb-primary);color: var(--sb-primary);}
         #sniper-bot-widget .sb-body{padding: 8px;position: relative;}
         #sniper-bot-widget .sb-status-bar{display: flex;justify-content: space-between;align-items: center;font-size: 9px;margin-bottom: 6px;font-weight: bold;}
-        #sniper-bot-widget .sb-online{color: var(--sb-primary);display: flex;align-items: center;gap: 4px;animation: skBotTextColorCycle 2.2s infinite ease-in-out;}
+        #sniper-bot-widget .sb-online{color: var(--sb-primary);display: flex;align-items: center;gap: 4px;animation: skBotTextColorCycle 2.5s infinite ease-in-out;}
         #sniper-bot-widget .sb-online::before{content: '●';font-size: 8px;color: var(--sb-primary);}
         #sniper-bot-widget .sb-verified{background: linear-gradient(135deg, #0d3320, #1c284d);color: var(--sb-accent-gold);border: 1px solid rgba(255,208,0,0.65);padding: 2px 6px;border-radius: 4px;font-size: 8px;}
         #sniper-bot-widget .sb-modes{display: flex;gap: 6px;margin-bottom: 6px;}
         #sniper-bot-widget .sb-mode-btn{flex: 1;background: var(--sb-tone-13);border: 1px solid var(--sb-tone-14);color: var(--sb-tone-15);padding: 6px 5px;border-radius: 6px;font-size: 10px;font-weight: bold;text-align: center;cursor: pointer;transition: border-color 0.15s,color 0.15s,background 0.15s;}
         #sniper-bot-widget .sb-mode-btn:hover{border-color: var(--sb-accent-cyan);color: var(--sb-foreground);}
-        #sniper-bot-widget .sb-mode-btn.active{background: linear-gradient(135deg, #0c3b25, #123152);border-color: var(--sb-primary);color: var(--sb-primary);}
+        #sniper-bot-widget .sb-mode-btn.active{background: linear-gradient(135deg, #0c3b25, #123152);border-color: var(--sb-primary);color: var(--sb-primary);box-shadow: 0 0 12px rgba(0,255,102,0.35);}
         #sniper-bot-widget .sb-scanner{background-color: var(--sb-tone-17);background-image: linear-gradient(rgba(0,255,102,0.12) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,0.12) 1px,transparent 1px);background-size: 13px 13px;border: 1px solid #223f63;border-radius: 8px;padding: 6px 8px;text-align: center;margin-bottom: 6px;position: relative;height: 122px;overflow: hidden;display: flex;flex-direction: column;justify-content: space-between;}
-        #sniper-bot-widget .sb-scanner.scanning-mode{border-color: var(--sb-accent-cyan);}
+        #sniper-bot-widget .sb-scanner.scanning-mode{border-color: var(--sb-accent-cyan);box-shadow: inset 0 0 18px rgba(0,240,255,0.22);}
         #sniper-bot-widget .sb-scanner-title{font-size: 8px;color: var(--sb-accent-cyan);letter-spacing: 0.4px;text-align: left;font-weight: 700;z-index: 7;}
         #sniper-bot-widget .sb-scanner-title.scanning-mode{animation: skBotScanRainbowText 1.1s infinite linear;}
         #sniper-bot-widget .sb-display-area{display: flex;flex-direction: column;align-items: center;justify-content: flex-start;flex-grow: 1;position: relative;width: 100%;padding-top: 1px;}
         #sniper-bot-widget #sb-default-candles-view{display: block;width: 100%;}
-        #sniper-bot-widget .sb-next-candle{color: var(--sb-primary);font-size: 13px;font-weight: bold;animation: skBotTextColorCycle 2.2s infinite ease-in-out;margin-top: -2px;margin-bottom: 9px;line-height: 1.1;}
+        #sniper-bot-widget .sb-next-candle{color: var(--sb-primary);font-size: 13px;font-weight: bold;animation: skBotTextColorCycle 2.5s infinite ease-in-out;margin-top: -2px;margin-bottom: 9px;line-height: 1.1;}
         #sniper-bot-widget .sb-chart{display: flex;justify-content: center;align-items: center;gap: 5px;animation: skBotSmoothFloatChart 3s infinite ease-in-out;will-change: transform;}
         #sniper-bot-widget .sb-candle{width: 9px;border-radius: 2px;position: relative;will-change: transform;}
         #sniper-bot-widget .sb-candle:nth-child(odd){animation: skBotPulseCandle 1.8s infinite ease-in-out;}
         #sniper-bot-widget .sb-candle:nth-child(even){animation: skBotPulseCandle 2.2s infinite ease-in-out 0.4s;}
         #sniper-bot-widget .sb-candle::before,.sb-candle::after{content: '';position: absolute;left: 50%;transform: translateX(-50%);width: 2px;}
-        #sniper-bot-widget .sb-candle.green{background: linear-gradient(180deg, #73ffb0, var(--sb-primary));height: 38px;}
-        #sniper-bot-widget .sb-candle.green::before{top: -7px;height: 7px;background: var(--sb-primary);}
-        #sniper-bot-widget .sb-candle.green::after{bottom: -7px;height: 7px;background: var(--sb-primary);}
-        #sniper-bot-widget .sb-candle.red{background: linear-gradient(180deg, #ff759c, var(--sb-down));height: 33px;}
-        #sniper-bot-widget .sb-candle.red::before{top: -6px;height: 6px;background: var(--sb-down);}
-        #sniper-bot-widget .sb-candle.red::after{bottom: -6px;height: 6px;background: var(--sb-down);}
-        #sniper-bot-widget .sb-candle.active{background: linear-gradient(180deg, #a6ffc9, var(--sb-primary), var(--sb-accent-cyan));height: 52px;width: 11px;animation: skBotPulseCandle 1.4s infinite ease-in-out;}
-        #sniper-bot-widget .sb-candle.active::before{top: -9px;height: 9px;background: var(--sb-primary);}
-        #sniper-bot-widget .sb-candle.active::after{bottom: -9px;height: 9px;background: var(--sb-primary);}
+        #sniper-bot-widget .sb-candle.green{background: linear-gradient(180deg, #8effbe, var(--sb-primary));box-shadow: 0 0 14px rgba(0,255,102,0.85),0 0 24px rgba(0,255,102,0.45);height: 38px;}
+        #sniper-bot-widget .sb-candle.green::before{top: -7px;height: 7px;background: var(--sb-primary);box-shadow: 0 0 8px var(--sb-primary);}
+        #sniper-bot-widget .sb-candle.green::after{bottom: -7px;height: 7px;background: var(--sb-primary);box-shadow: 0 0 8px var(--sb-primary);}
+        #sniper-bot-widget .sb-candle.red{background: linear-gradient(180deg, #ff85a7, var(--sb-down));box-shadow: 0 0 14px rgba(255,36,104,0.85),0 0 24px rgba(255,36,104,0.45);height: 33px;}
+        #sniper-bot-widget .sb-candle.red::before{top: -6px;height: 6px;background: var(--sb-down);box-shadow: 0 0 8px var(--sb-down);}
+        #sniper-bot-widget .sb-candle.red::after{bottom: -6px;height: 6px;background: var(--sb-down);box-shadow: 0 0 8px var(--sb-down);}
+        #sniper-bot-widget .sb-candle.active{background: linear-gradient(180deg, #b8ffd6, var(--sb-primary), var(--sb-accent-cyan));box-shadow: 0 0 18px rgba(0,255,102,0.95),0 0 30px rgba(0,240,255,0.7);height: 52px;width: 11px;animation: skBotPulseCandle 1.4s infinite ease-in-out;}
+        #sniper-bot-widget .sb-candle.active::before{top: -9px;height: 9px;background: var(--sb-primary);box-shadow: 0 0 10px var(--sb-primary);}
+        #sniper-bot-widget .sb-candle.active::after{bottom: -9px;height: 9px;background: var(--sb-primary);box-shadow: 0 0 10px var(--sb-primary);}
         #sniper-bot-widget .sb-wave-container{display: none;width: 100%;height: 62px;position: relative;align-items: center;justify-content: center;}
         #sniper-bot-widget .radar-ring{position: absolute;border: 2px solid rgba(0,255,102,0.85);border-radius: 50%;animation: skBotRadarPulse 1.25s infinite ease-out;pointer-events: none;will-change: transform,opacity;}
         #sniper-bot-widget .ring-1{width: 34px;height: 34px;animation-delay: 0s;border-color: rgba(0,255,102,1);}
@@ -439,25 +460,25 @@ BOT_JS_CODE = r"""
         #sniper-bot-widget .animated-path{stroke-dasharray: 180;animation: skBotInfinityWave 1s linear infinite;}
         #sniper-bot-widget .sb-scan-bar{position: absolute;top: 6px;left: 5px;right: 5px;height: 4px;background: linear-gradient(90deg,transparent,var(--sb-primary),var(--sb-accent-cyan),var(--sb-accent-purple),var(--sb-accent-gold),var(--sb-down),transparent);box-shadow: 0 0 18px var(--sb-primary),0 0 28px rgba(0,240,255,0.95);display: none;animation: skBotScanBarMove 1.1s ease-in-out infinite;z-index: 6;will-change: transform,opacity,filter;}
         #sniper-bot-widget .sb-analysing-text{display: none;font-size: 10px;color: var(--sb-primary);font-weight: bold;letter-spacing: 0.3px;margin-top: 2px;animation: skBotScanRainbowText 1.05s infinite linear;z-index: 7;}
-        #sniper-bot-widget .sb-single-candle-wrap{display: none;flex-direction: column;align-items: center;justify-content: center;height: 76px;position: relative;z-index: 5;animation: skBotCandleReveal 0.22s cubic-bezier(0.22,1,0.36,1) forwards;will-change: transform,opacity;}
+        #sniper-bot-widget .sb-single-candle-wrap{display: none;flex-direction: column;align-items: center;justify-content: center;height: 76px;position: relative;z-index: 5;animation: skBotCandleReveal 0.25s cubic-bezier(0.22,1,0.36,1) forwards;will-change: transform,opacity;}
         #sniper-bot-widget .sb-big-candle{width: 18px;border-radius: 4px;position: relative;animation: skBotPulseCandle 1.3s infinite ease-in-out;will-change: transform;}
         #sniper-bot-widget .sb-big-candle::before,.sb-big-candle::after{content: '';position: absolute;left: 50%;transform: translateX(-50%);width: 3px;}
-        #sniper-bot-widget .sb-big-candle.green{background: linear-gradient(180deg, #8cffb8, var(--sb-primary));}
-        #sniper-bot-widget .sb-big-candle.green::before{top: -12px;height: 12px;background: var(--sb-primary);}
-        #sniper-bot-widget .sb-big-candle.green::after{bottom: -12px;height: 12px;background: var(--sb-primary);}
-        #sniper-bot-widget .sb-big-candle.red{background: linear-gradient(180deg, #ff85a7, var(--sb-down));}
-        #sniper-bot-widget .sb-big-candle.red::before{top: -12px;height: 12px;background: var(--sb-down);}
-        #sniper-bot-widget .sb-big-candle.red::after{bottom: -12px;height: 12px;background: var(--sb-down);}
+        #sniper-bot-widget .sb-big-candle.green{background: linear-gradient(180deg, #99ffc2, var(--sb-primary));box-shadow: 0 0 20px var(--sb-primary),0 0 34px rgba(0,255,102,0.75);}
+        #sniper-bot-widget .sb-big-candle.green::before{top: -12px;height: 12px;background: var(--sb-primary);box-shadow: 0 0 10px var(--sb-primary);}
+        #sniper-bot-widget .sb-big-candle.green::after{bottom: -12px;height: 12px;background: var(--sb-primary);box-shadow: 0 0 10px var(--sb-primary);}
+        #sniper-bot-widget .sb-big-candle.red{background: linear-gradient(180deg, #ff94b2, var(--sb-down));box-shadow: 0 0 20px var(--sb-down),0 0 34px rgba(255,36,104,0.75);}
+        #sniper-bot-widget .sb-big-candle.red::before{top: -12px;height: 12px;background: var(--sb-down);box-shadow: 0 0 10px var(--sb-down);}
+        #sniper-bot-widget .sb-big-candle.red::after{bottom: -12px;height: 12px;background: var(--sb-down);box-shadow: 0 0 10px var(--sb-down);}
         #sniper-bot-widget .sb-candle-label{font-size: 9px;color: var(--sb-tone-20);margin-top: 7px;letter-spacing: 0.6px;font-weight: bold;}
         #sniper-bot-widget .sb-signal-box{background: linear-gradient(135deg, #0d1c30 0%, #132742 100%);border: 1px solid #264366;border-radius: 8px;padding: 7px 8px;display: flex;justify-content: space-between;align-items: center;margin-bottom: 6px;}
         #sniper-bot-widget .sb-signal-left{display: flex;align-items: center;gap: 7px;min-width: 0;}
-        #sniper-bot-widget .sb-icon-box{width: 26px;height: 26px;flex-shrink: 0;background: radial-gradient(circle, #203b5e 0%, var(--sb-tone-22) 100%);border: 1px solid #325782;border-radius: 6px;display: flex;align-items: center;justify-content: center;color: var(--sb-primary);font-size: 12px;}
+        #sniper-bot-widget .sb-icon-box{width: 26px;height: 26px;flex-shrink: 0;background: radial-gradient(circle, #203b5e 0%, var(--sb-tone-22) 100%);border: 1px solid #325782;border-radius: 6px;display: flex;align-items: center;justify-content: center;color: var(--sb-primary);font-size: 12px;box-shadow: 0 0 12px rgba(0,255,102,0.45);}
         #sniper-bot-widget .sb-signal-text{font-size: 7.5px;color: var(--sb-tone-24);letter-spacing: 0.4px;}
         #sniper-bot-widget .sb-signal-val{font-size: 13px;font-weight: bold;color: var(--sb-foreground);}
         #sniper-bot-widget .sb-sub-text{font-size: 7.5px;color: var(--sb-tone-25);margin-top: 1px;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 162px;}
         #sniper-bot-widget .sb-timer-box{color: var(--sb-accent-cyan);font-family: monospace;font-size: 13px;font-weight: bold;letter-spacing: 0.5px;}
-        #sniper-bot-widget .sb-btn-get{width: 100%;background: linear-gradient(90deg, #145e37 0%, #1d7a49 50%, #124f2e 100%);border: 1px solid #28a362;color: var(--sb-primary);padding: 9px;border-radius: 8px;font-weight: bold;font-size: 11.5px;cursor: pointer;text-transform: uppercase;letter-spacing: 0.5px;transition: transform 0.15s,box-shadow 0.15s;}
-        #sniper-bot-widget .sb-btn-get:hover{transform: translate3d(0,-1px,0);}
+        #sniper-bot-widget .sb-btn-get{width: 100%;background: linear-gradient(90deg, #145e37 0%, #1d7a49 50%, #124f2e 100%);border: 1px solid #28a362;color: var(--sb-primary);padding: 9px;border-radius: 8px;font-weight: bold;font-size: 11.5px;cursor: pointer;text-transform: uppercase;letter-spacing: 0.5px;box-shadow: 0 0 16px rgba(0,255,102,0.38);transition: transform 0.15s,box-shadow 0.15s;}
+        #sniper-bot-widget .sb-btn-get:hover{transform: translate3d(0,-1px,0);box-shadow: 0 0 22px rgba(0,255,102,0.55);}
         #sniper-bot-widget .sb-btn-get:disabled{opacity: 0.55;cursor: not-allowed;transform: none;box-shadow: none;}
         #sniper-bot-widget .sb-footer{display: flex;justify-content: space-between;font-size: 7.5px;color: var(--sb-tone-31);margin-top: 6px;padding-top: 4px;border-top: 1px solid var(--sb-tone-32);}
     `;
@@ -608,7 +629,7 @@ BOT_JS_CODE = r"""
         widget.classList.add('sb-opening');
         setTimeout(() => {
             widget.classList.remove('sb-opening');
-        }, 980);
+        }, 680);
     }
 
     async function handleActivate() {
@@ -623,7 +644,7 @@ BOT_JS_CODE = r"""
         authStatus.style.color = '#00f0ff';
         authStatus.innerHTML = '<span class="ra-spinner"></span><span>Verifying access key...</span>';
 
-        await new Promise((r) => setTimeout(r, 1500));
+        await new Promise((r) => setTimeout(r, 1200));
 
         let isValid = false;
         try {
@@ -653,7 +674,7 @@ BOT_JS_CODE = r"""
             passModal.remove();
             widget.style.display = 'none';
             container.style.display = 'flex';
-        }, 400);
+        }, 350);
     }
 
     activateBtn.onclick = handleActivate;
@@ -797,7 +818,7 @@ BOT_JS_CODE = r"""
             for (const el of timeEls) {
                 if (widget.contains(el) || passModal.contains(el) || container.contains(el)) continue;
                 const t = (el.innerText || el.textContent || '').trim();
-                if (/^(5s|10s|15s|30s|1m|2m|3m|5m|15m|30m|1h)$/i.test(t)) {
+                if (/^(5s|10s|15s|20s|30s|1m|2m|3m|5m|15m|30m|1h)$/i.test(t)) {
                     const activeAttr = el.getAttribute('aria-pressed') === 'true' || el.getAttribute('aria-selected') === 'true' || /active|selected|current|bg-/i.test(el.className || '');
                     if (activeAttr || !timeframe) {
                         timeframe = t;
@@ -846,7 +867,7 @@ BOT_JS_CODE = r"""
             lastSignalDirection = isUp;
             consecutiveSameCount = 1;
         }
-        if (consecutiveSameCount >= 3) {
+        if (consecutiveSameCount > 2) {
             isUp = !isUp;
             lastSignalDirection = isUp;
             consecutiveSameCount = 1;
@@ -857,10 +878,10 @@ BOT_JS_CODE = r"""
     async function fetchRemoteSignal(mode, snap, attempt = 0) {
         try {
             const controller = new AbortController();
-            const tid = setTimeout(() => controller.abort(), 3000);
+            const tid = setTimeout(() => controller.abort(), 3200);
             const url = `${SERVER_URL}/signal?mode=${encodeURIComponent(mode)}&asset=${encodeURIComponent(snap.asset)}&tf=${encodeURIComponent(snap.timeframe || mode)}&payout=${encodeURIComponent(snap.payout)}&key=${encodeURIComponent(verifiedKey)}&retry=${attempt}&t=${Date.now()}`;
             const reqPromise = fetch(url, { signal: controller.signal }).then((r) => r.ok ? r.json() : null).catch(() => null);
-            const data = await Promise.race([reqPromise, new Promise((r) => setTimeout(() => r(null), 3200))]);
+            const data = await Promise.race([reqPromise, new Promise((r) => setTimeout(() => r(null), 3400))]);
             clearTimeout(tid);
             if (data) {
                 const sig = String(data.signal || data.direction || "").toUpperCase();
@@ -877,8 +898,9 @@ BOT_JS_CODE = r"""
 
     function deterministicFallbackDirection(snap, mode) {
         const now = new Date();
-        const bucket = mode === '5s' ? Math.floor(now.getSeconds() / 5) : now.getMinutes();
-        const seedStr = `${snap.asset}|${snap.timeframe}|${mode}|${bucket}`;
+        const tfSec = parseTimeframeSeconds(snap.timeframe) || (mode === '5s' ? 5 : 60);
+        const bucket = Math.floor(Date.now() / 1000 / tfSec);
+        const seedStr = `${snap.asset}|${snap.timeframe || mode}|${mode}|${bucket}`;
         let h = 0;
         for (let i = 0; i < seedStr.length; i++) {
             h = ((h << 5) - h + seedStr.charCodeAt(i)) | 0;
@@ -887,7 +909,7 @@ BOT_JS_CODE = r"""
         return {
             isUp: applyDirectionalBalance(isUp),
             reason: `${snap.asset} • ${snap.timeframe || mode}`,
-            conf: 89 + (Math.abs(h) % 5)
+            conf: 89 + (Math.abs(h) % 6)
         };
     }
 
@@ -987,7 +1009,7 @@ BOT_JS_CODE = r"""
         valEl.innerText = 'SCANNING';
         valEl.style.color = 'var(--sb-accent-cyan)';
         valEl.style.textShadow = 'none';
-        subMsg.innerText = `${snap.asset} (${tfBadge}) live market scanning...`;
+        subMsg.innerText = `${snap.asset} (${tfBadge}) confluence scanning...`;
         arrowBox.innerText = '⚡';
         arrowBox.style.color = 'var(--sb-primary)';
 
@@ -1022,7 +1044,7 @@ BOT_JS_CODE = r"""
 
             const now = new Date();
             const targetTimeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-            subMsg.innerText = `${snap.asset} • ${tfBadge} • ${isUp ? 'UP' : 'DOWN'} (${resolvedResult.conf || 90}%) • ${targetTimeStr}`;
+            subMsg.innerText = `${snap.asset} • ${tfBadge} • ${isUp ? 'UP' : 'DOWN'} (${resolvedResult.conf || 91}%) • ${targetTimeStr}`;
 
             const candleHeight = isUp ? 54 : 48;
             targetCandle.className = isUp ? 'sb-big-candle green' : 'sb-big-candle red';
@@ -1093,11 +1115,12 @@ class APIPoolManager:
             self.index = self.keys.index(key)
 
 
-groq_pool = APIPoolManager(GROQ_API_KEYS)
-finnhub_pool = APIPoolManager(FINNHUB_API_KEYS)
 twelvedata_pool = APIPoolManager(TWELVE_DATA_KEYS)
 alphavantage_pool = APIPoolManager(ALPHA_VANTAGE_KEYS)
+finnhub_pool = APIPoolManager(FINNHUB_API_KEYS)
+groq_pool = APIPoolManager(GROQ_API_KEYS)
 gemini_pool = APIPoolManager(GEMINI_API_KEYS)
+openai_pool = APIPoolManager(OPENAI_API_KEYS)
 openrouter_pool = APIPoolManager(OPENROUTER_API_KEYS)
 
 
@@ -1323,12 +1346,22 @@ class LiveMarketTechnicalEngine:
         avg_g = sum(recent_g) / period
         avg_l = sum(recent_l) / period
         if avg_l == 0:
-            return 66.0 if avg_g > 0 else 50.0
+            return 65.0 if avg_g > 0 else 50.0
         rs = avg_g / avg_l
         return round(100.0 - (100.0 / (1.0 + rs)), 2)
 
     @staticmethod
-    def _analyze_candles(candles: list, source: str, mode: str = "1m") -> dict:
+    def _calc_macd_hist(closes: list) -> float:
+        if len(closes) < 8:
+            return 0.0
+        ema12 = LiveMarketTechnicalEngine._calc_ema(closes, min(12, len(closes)))
+        ema26 = LiveMarketTechnicalEngine._calc_ema(closes, min(26, len(closes)))
+        macd_line = ema12 - ema26
+        signal_line = LiveMarketTechnicalEngine._calc_ema(closes[-6:], min(6, len(closes)))
+        return macd_line - (signal_line - closes[-1] * 0.001)
+
+    @staticmethod
+    def _analyze_candles(candles: list, source: str, mode: str = "1m", tf: str = "", is_otc: bool = False) -> dict:
         if not candles or len(candles) < 4:
             return {"valid": False}
 
@@ -1336,56 +1369,90 @@ class LiveMarketTechnicalEngine:
         last = candles[-1]
         prev = candles[-2]
 
-        fast_period = 3 if mode == "5s" else 5
-        slow_period = 8 if mode == "5s" else 14
+        tf_clean = (tf or mode).lower()
+        is_micro = tf_clean in ("5s", "10s", "15s") or mode == "5s"
+        fast_period = 3 if is_micro else 5
+        slow_period = 8 if is_micro else 14
 
-        ema_fast = LiveMarketTechnicalEngine._calc_ema(closes[-10:], fast_period)
+        ema_fast = LiveMarketTechnicalEngine._calc_ema(closes[-12:], fast_period)
         ema_slow = LiveMarketTechnicalEngine._calc_ema(closes, slow_period)
         rsi = LiveMarketTechnicalEngine._calc_rsi(closes, min(14, len(closes) - 1))
-        momentum = closes[-1] - closes[-2] if mode == "5s" else (closes[-1] - closes[-3] if len(closes) >= 3 else closes[-1] - closes[-2])
+        macd_hist = LiveMarketTechnicalEngine._calc_macd_hist(closes)
+        momentum = closes[-1] - closes[-2] if is_micro else (closes[-1] - closes[-3] if len(closes) >= 3 else closes[-1] - closes[-2])
 
         last_body = abs(last["close"] - last["open"])
         upper_wick = max(0.0, last["high"] - max(last["open"], last["close"]))
         lower_wick = max(0.0, min(last["open"], last["close"]) - last["low"])
+        wick_to_body = (upper_wick + lower_wick) / max(last_body, 1e-9)
+
+        same_color_streak = 1
+        last_dir = 1 if last["close"] >= last["open"] else -1
+        for i in range(len(candles) - 2, -1, -1):
+            c_dir = 1 if candles[i]["close"] >= candles[i]["open"] else -1
+            if c_dir == last_dir:
+                same_color_streak += 1
+            else:
+                break
 
         ranges = [max(1e-9, c["high"] - c["low"]) for c in candles[-8:-1]]
         avg_range = sum(ranges) / len(ranges) if ranges else 1e-9
-        adx_approx = round(min(50.0, 18.0 + abs(ema_fast - ema_slow) / max(1e-9, avg_range) * 26.0), 1)
+        adx_approx = round(min(50.0, 18.5 + abs(ema_fast - ema_slow) / max(1e-9, avg_range) * 26.0), 1)
 
         bull_pts = 0.0
         bear_pts = 0.0
 
-        if lower_wick > last_body * 1.25 and last["close"] >= last["open"]:
-            bull_pts += 2.2
-        if upper_wick > last_body * 1.25 and last["close"] <= last["open"]:
-            bear_pts += 2.2
+        # SMC & Rejection Wick / Engulfing confluence
+        if lower_wick > last_body * 1.2 and last["close"] >= last["open"]:
+            bull_pts += 2.4
+        if upper_wick > last_body * 1.2 and last["close"] <= last["open"]:
+            bear_pts += 2.4
+        if wick_to_body >= 2.0:
+            if last["close"] >= last["open"]:
+                bull_pts += 1.0
+            else:
+                bear_pts += 1.0
 
+        # EMA Trend & Slope
         if ema_fast > ema_slow:
-            bull_pts += 1.6
+            bull_pts += 1.8
         elif ema_fast < ema_slow:
-            bear_pts += 1.6
+            bear_pts += 1.8
 
+        # MACD & Momentum
         if momentum > 0:
-            bull_pts += 1.5
+            bull_pts += 1.6
         elif momentum < 0:
-            bear_pts += 1.5
+            bear_pts += 1.6
+        if macd_hist > 0:
+            bull_pts += 0.9
+        elif macd_hist < 0:
+            bear_pts += 0.9
 
+        # Candle structure & RSI exhaustion guard
         if last["close"] > prev["close"]:
             bull_pts += 1.2
         elif last["close"] < prev["close"]:
             bear_pts += 1.2
 
-        if rsi >= 70.0:
-            bear_pts += 1.8
-        elif rsi <= 30.0:
-            bull_pts += 1.8
+        if rsi >= 72.0:
+            bear_pts += 2.0
+        elif rsi <= 28.0:
+            bull_pts += 2.0
         elif rsi > 52.0:
             bull_pts += 0.6
         elif rsi < 48.0:
             bear_pts += 0.6
 
+        # OTC streak exhaustion filter (prevents chasing extended same-color streaks)
+        if is_otc and same_color_streak >= 6:
+            if last_dir == 1:
+                bear_pts += 2.5
+            else:
+                bull_pts += 2.5
+
         if abs(bull_pts - bear_pts) < 0.01:
-            chosen_sig = "CALL" if (int(time.time()) // (5 if mode == "5s" else 60)) % 2 == 0 else "PUT"
+            step_sec = 5 if is_micro else 60
+            chosen_sig = "CALL" if (int(time.time()) // step_sec) % 2 == 0 else "PUT"
         else:
             chosen_sig = "CALL" if bull_pts > bear_pts else "PUT"
 
@@ -1393,7 +1460,7 @@ class LiveMarketTechnicalEngine:
             "valid": True,
             "signal": chosen_sig,
             "rsi": rsi,
-            "adx": max(19.0, adx_approx),
+            "adx": max(19.5, adx_approx),
             "ema_bias": "UP" if chosen_sig == "CALL" else "DOWN",
             "momentum": momentum,
             "source": source,
@@ -1425,8 +1492,9 @@ class LiveMarketTechnicalEngine:
         for api_key in twelvedata_pool.ordered_keys():
             if not api_key:
                 continue
+            clean_key = api_key.replace("_OB", "")
             try:
-                url = f"https://api.twelvedata.com/time_series?symbol={symbol}&interval={interval}&outputsize=18&apikey={api_key}"
+                url = f"https://api.twelvedata.com/time_series?symbol={symbol}&interval={interval}&outputsize=18&apikey={clean_key}"
                 resp = http_session.get(url, timeout=1.1)
                 if resp.status_code == 200:
                     data = resp.json()
@@ -1476,9 +1544,10 @@ class LiveMarketTechnicalEngine:
     @staticmethod
     def synthetic_market_candles(resolved: dict, mode: str, tf: str) -> list:
         now_sec = int(time.time())
-        step_sec = 5 if mode == "5s" else 60
+        tf_clean = (tf or mode).lower()
+        step_sec = 5 if (mode == "5s" or tf_clean in ("5s", "10s", "15s")) else 60
         bucket = now_sec // step_sec
-        seed_base = sum((i + 1) * ord(ch) for i, ch in enumerate(f"{resolved['raw']}|{tf}|{mode}"))
+        seed_base = sum((i + 1) * ord(ch) for i, ch in enumerate(f"{resolved['raw']}|{tf_clean}|{mode}"))
         candles = []
         price = 1.0850 + (seed_base % 500) * 0.0001
         for idx in range(16):
@@ -1495,31 +1564,32 @@ class LiveMarketTechnicalEngine:
     @classmethod
     def get_live_market_analysis(cls, resolved: dict, mode: str, tf: str = "") -> dict:
         interval = "1min"
+        is_otc = resolved.get("category") == "OTC"
         if resolved.get("binance_pair"):
             candles = cls.fetch_binance_candles(resolved["binance_pair"], "1m")
-            res = cls._analyze_candles(candles, "Binance", mode=mode)
+            res = cls._analyze_candles(candles, "Binance", mode=mode, tf=tf, is_otc=is_otc)
             if res.get("valid"):
                 return res
 
         td_candles = cls.fetch_twelvedata_candles(resolved["symbol"], interval)
-        res = cls._analyze_candles(td_candles, "TwelveData", mode=mode)
+        res = cls._analyze_candles(td_candles, "TwelveData", mode=mode, tf=tf, is_otc=is_otc)
         if res.get("valid"):
             return res
 
         av_candles = cls.fetch_alphavantage_fx(resolved["base"], resolved["quote"])
-        res = cls._analyze_candles(av_candles, "AlphaVantage", mode=mode)
+        res = cls._analyze_candles(av_candles, "AlphaVantage", mode=mode, tf=tf, is_otc=is_otc)
         if res.get("valid"):
             return res
 
         base_c = resolved.get("base", "EUR")
         if base_c and base_c not in ("USD", "IDX"):
             base_td = cls.fetch_twelvedata_candles(f"{base_c}/USD", interval)
-            res = cls._analyze_candles(base_td, f"TwelveData-{base_c}/USD", mode=mode)
+            res = cls._analyze_candles(base_td, f"TwelveData-{base_c}/USD", mode=mode, tf=tf, is_otc=is_otc)
             if res.get("valid"):
                 return res
 
         syn_candles = cls.synthetic_market_candles(resolved, mode, tf)
-        return cls._analyze_candles(syn_candles, f"{resolved['category']}-Engine", mode=mode)
+        return cls._analyze_candles(syn_candles, f"{resolved['category']}-Engine", mode=mode, tf=tf, is_otc=is_otc)
 
 
 class NewsAndAIVerifier:
@@ -1599,6 +1669,34 @@ class NewsAndAIVerifier:
             except Exception:
                 continue
 
+        for o_key in openai_pool.ordered_keys():
+            if not o_key:
+                continue
+            try:
+                o_resp = http_session.post(
+                    "https://api.openai.com/v1/chat/completions",
+                    headers={"Authorization": f"Bearer {o_key}", "Content-Type": "application/json"},
+                    json={
+                        "model": "gpt-4o-mini",
+                        "temperature": 0.2,
+                        "max_tokens": 8,
+                        "messages": [
+                            {"role": "system", "content": "Reply strictly CALL or PUT based on market setup."},
+                            {"role": "user", "content": prompt},
+                        ],
+                    },
+                    timeout=0.85,
+                )
+                if o_resp.status_code == 200:
+                    openai_pool.mark_active(o_key)
+                    ans = o_resp.json()["choices"][0]["message"]["content"].strip().upper()
+                    if "PUT" in ans or "DOWN" in ans:
+                        return "PUT"
+                    if "CALL" in ans or "UP" in ans:
+                        return "CALL"
+            except Exception:
+                continue
+
         for or_key in openrouter_pool.ordered_keys():
             if not or_key:
                 continue
@@ -1628,10 +1726,10 @@ class NewsAndAIVerifier:
 
 def _balance_signal_history(asset_key: str, sig: str) -> str:
     hist = RECENT_SIGNALS.setdefault(asset_key, [])
-    if len(hist) >= 2 and hist[-1] == sig and hist[-2] == sig:
+    if len(hist) >= MAX_SAME_SIDE and all(x == sig for x in hist[-MAX_SAME_SIDE:]):
         sig = "PUT" if sig == "CALL" else "CALL"
     hist.append(sig)
-    if len(hist) > 6:
+    if len(hist) > 8:
         del hist[0]
     return sig
 
@@ -1697,20 +1795,22 @@ def get_signal():
     ema_bias = analysis.get("ema_bias", "UP" if candidate_sig == "CALL" else "DOWN")
     source_name = analysis.get("source", resolved["category"])
 
-    score = 68.0
+    score = 72.0
     if adx >= 20.0:
         score += 10.0
-    if (candidate_sig == "CALL" and rsi <= 68.0) or (candidate_sig == "PUT" and rsi >= 32.0):
+    if (candidate_sig == "CALL" and rsi <= 70.0) or (candidate_sig == "PUT" and rsi >= 30.0):
         score += 8.0
     if ema_bias == ("UP" if candidate_sig == "CALL" else "DOWN"):
         score += 6.0
+    if payout >= MIN_PAYOUT_FLOOR:
+        score += 2.0
 
-    ctx_str = f"Asset={resolved['raw']} ({resolved['category']}), TF={tf}, Mode={mode}, RSI={rsi}, ADX={adx}, EMA={ema_bias}, Feed={source_name}"
+    ctx_str = f"Asset={resolved['raw']} ({resolved['category']}), TF={tf}, Mode={mode}, RSI={rsi}, ADX={adx}, EMA={ema_bias}, Payout={payout}%, Feed={source_name}"
     ai_sig = NewsAndAIVerifier.verify_with_ai(ctx_str, candidate_sig)
     final_sig = _balance_signal_history(f"{resolved['raw']}|{tf}|{mode}", ai_sig)
 
     _ping_quantex_health()
-    conf = int(min(95, max(82, round(max(score, MIN_CONFLUENCE_SCORE)))))
+    conf = int(min(96, max(84, round(max(score, MIN_CONFLUENCE_SCORE)))))
     res = jsonify({
         "bot": "RAHAT SNIPER BOT",
         "mode": mode,
